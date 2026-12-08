@@ -1,0 +1,61 @@
+# Maven build output
+/target/
+*.jar
+*.war
+*.ear
+
+# IntelliJ IDEA & IDEs
+/.idea/
+*.iml
+*.iws
+*.ipr
+/out/
+/.vscode/
+.project
+.classpath
+.settings/
+
+# Environment variables, credentials, and secret files
+.env
+.env.*
+*.env
+!*.env.example
+application-local.properties
+application-local.yml
+application-secret.properties
+application-secret.yml
+*.dpapi
+*.key
+*.pem
+*.p12
+*.jks
+*secret*
+*credential*
+
+# Database backups and local DB files
+*.bak
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+/backup/
+/backups/
+
+# Logs, temporary files, and OS metadata
+*.log
+/logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large video files unsuitable for standard Git storage
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm

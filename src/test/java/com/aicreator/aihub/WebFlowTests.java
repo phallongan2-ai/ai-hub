@@ -1,0 +1,276 @@
+package com.aicreator.aihub;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.aicreator.aihub.config.SecurityConfig;
+import com.aicreator.aihub.model.Admin;
+import com.aicreator.aihub.model.RegistrationForm;
+import com.aicreator.aihub.model.Tutorial;
+import com.aicreator.aihub.model.User;
+import com.aicreator.aihub.repository.AdminRepository;
+import com.aicreator.aihub.repository.UserRepository;
+import com.aicreator.aihub.service.AiDealService;
+import com.aicreator.aihub.service.TutorialService;
+import com.aicreator.aihub.service.UserService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest
+@Import(SecurityConfig.class)
+class WebFlowTests {
+    @Autowired MockMvc mvc;
+    @Autowired PasswordEncoder encoder;
+    @MockitoBean AdminRepository admins;
+    @MockitoBean UserRepository users;
+    @MockitoBean TutorialService tutorials;
+    @MockitoBean AiDealService deals;
+    @MockitoBean UserService userService;
+
+    @Test
+    void publicPagesForwardBothFiltersAndRenderEmptyResults() throws Exception {
+        mvc.perform(get("/").param("search", "Suno").param("category", "Music AI"))
+                .andExpect(status().isOk()).andExpect(view().name("index"))
+                .andExpect(model().attribute("search", "Suno")).andExpect(model().attributeExists("featuredDeals"));
+        verify(tutorials).search("Suno", "Music AI");
+        mvc.perform(get("/tutorials").param("search", "Flow").param("category", "Video AI"))
+                .andExpect(status().isOk()).andExpect(view().name("tutorials"))
+                .andExpect(model().attribute("search", "Flow")).andExpect(model().attribute("category", "Video AI"));
+        verify(tutorials).search("Flow", "Video AI");
+        mvc.perform(get("/deals").param("search", "demo").param("category", "Voice"))
+                .andExpect(status().isOk()).andExpect(view().name("deals"))
+                .andExpect(model().attribute("category", "Voice"))
+                .andExpect(model().attribute("pricing", ""))
+                .andExpect(model().attributeExists("pricingFilters"));
+        verify(deals).search("demo", "Voice", "");
+
+        mvc.perform(get("/deals").param("search", "Flow").param("category", "Video AI").param("pricing", "student-offers"))
+                .andExpect(status().isOk()).andExpect(view().name("deals"))
+                .andExpect(model().attribute("category", "Video"))
+                .andExpect(model().attribute("pricing", "student-offers"));
+        verify(deals).search("Flow", "Video", "student-offers");
+    }
+
+    @Test
+    void missingTutorialAndAdminRecordReturnNotFound() throws Exception {
+        when(tutorials.get(100)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        when(deals.get(100)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        mvc.perform(get("/tutorials/100")).andExpect(status().isNotFound());
+        mvc.perform(get("/admin/deals/100/edit").with(user("reviewer").roles("ADMIN")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anonymousVisitorsAreDirectedToLoginAndCannotMutateData() throws Exception {
+        mvc.perform(get("/admin")).andExpect(redirectedUrl("http://localhost/admin/login"));
+        mvc.perform(get("/admin/tutorials/new")).andExpect(redirectedUrl("http://localhost/admin/login"));
+        mvc.perform(post("/admin/deals/1/delete").with(csrf()))
+                .andExpect(redirectedUrl("http://localhost/admin/login"));
+        verifyNoInteractions(deals, tutorials);
+    }
+
+    @Test
+    void loginVerifiesBcryptAndLogoutInvalidatesSession() throws Exception {
+        String password = UUID.randomUUID().toString();
+        Admin admin = new Admin();
+        admin.setUsername("reviewer");
+        admin.setPasswordHash(encoder.encode(password));
+        when(admins.findByUsername("reviewer")).thenReturn(Optional.of(admin));
+        mvc.perform(get("/admin/login")).andExpect(status().isOk());
+        mvc.perform(post("/admin/login").with(csrf()).param("username", "reviewer").param("password", ""))
+                .andExpect(redirectedUrl("/admin/login?error")).andExpect(unauthenticated());
+        var login = mvc.perform(post("/admin/login").with(csrf()).param("username", "reviewer").param("password", password))
+                .andExpect(redirectedUrl("/admin")).andExpect(authenticated().withRoles("ADMIN")).andReturn();
+        var session = (org.springframework.mock.web.MockHttpSession) login.getRequest().getSession(false);
+        mvc.perform(get("/admin").session(session)).andExpect(status().isOk());
+        mvc.perform(post("/admin/logout").session(session).with(csrf()))
+                .andExpect(redirectedUrl("/admin/login?logout")).andExpect(unauthenticated());
+        org.assertj.core.api.Assertions.assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    void deletionRequiresPostAndCsrf() throws Exception {
+        mvc.perform(get("/admin/deals/9/delete").with(user("reviewer").roles("ADMIN")))
+                .andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/admin/deals/9/delete").with(user("reviewer").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(deals);
+    }
+
+    @Test
+    void tutorialPinRequiresAdminAndCsrf() throws Exception {
+        mvc.perform(post("/admin/tutorials/1/pin").with(csrf()))
+                .andExpect(redirectedUrl("http://localhost/admin/login"));
+        mvc.perform(post("/admin/tutorials/1/pin").with(user("member").roles("USER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/tutorials/1/pin").with(user("reviewer").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(tutorials);
+
+        when(tutorials.toggleFeatured(1L)).thenReturn(true);
+        mvc.perform(post("/admin/tutorials/1/pin").with(user("reviewer").roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/tutorials"))
+                .andExpect(flash().attribute("success", "Tutorial pinned as featured."));
+        verify(tutorials).toggleFeatured(1L);
+    }
+
+    @Test
+    void invalidTutorialDisplaysFieldErrors() throws Exception {
+        mvc.perform(post("/admin/tutorials/new").with(user("reviewer").roles("ADMIN")).with(csrf())
+                        .param("category", "Voice").param("videoEmbedUrl", "https://example.com/"))
+                .andExpect(status().isOk()).andExpect(view().name("admin/tutorial-form"))
+                .andExpect(model().attributeHasFieldErrors("tutorial", "title", "category", "videoEmbedUrl",
+                        "toolsUsed", "stepsContent", "promptText"));
+        verifyNoInteractions(tutorials);
+    }
+
+    @Test
+    void invalidDealDisplaysFieldErrors() throws Exception {
+        mvc.perform(post("/admin/deals/new").with(user("reviewer").roles("ADMIN")).with(csrf())
+                        .param("category", "Video AI").param("cheapestPrice", "-1")
+                        .param("dealLink", "broken").param("logoUrl", "javascript:alert(1)"))
+                .andExpect(status().isOk()).andExpect(view().name("admin/deal-form"))
+                .andExpect(model().attributeHasFieldErrors("deal", "toolName", "category", "cheapestPrice",
+                        "freeMethod", "dealLink", "logoUrl"));
+        verifyNoInteractions(deals);
+    }
+
+    @Test
+    void registerValidatesInputDuplicatesAndPasswordMatch() throws Exception {
+        mvc.perform(get("/register")).andExpect(status().isOk()).andExpect(view().name("register"));
+        when(userService.validatePasswordStrength("Weak1")).thenReturn("Use at least 8 characters and at most 72 UTF-8 bytes for your password.");
+        when(userService.isUsernameTaken("taken_user")).thenReturn(true);
+        when(userService.isEmailTaken("taken@example.com")).thenReturn(true);
+
+        mvc.perform(post("/register").with(csrf())
+                        .param("fullName", "A")
+                        .param("username", "taken_user")
+                        .param("email", "taken@example.com")
+                        .param("password", "Weak1")
+                        .param("confirmPassword", "Other1"))
+                .andExpect(status().isOk()).andExpect(view().name("register"))
+                .andExpect(model().attributeHasFieldErrors("form", "fullName", "username", "email",
+                        "password", "confirmPassword"));
+
+        when(userService.validatePasswordStrength("StrongPass1!")).thenReturn(null);
+        when(userService.isUsernameTaken("new_member")).thenReturn(false);
+        when(userService.isEmailTaken("new_member@example.com")).thenReturn(false);
+
+        mvc.perform(post("/register").with(csrf())
+                        .param("fullName", "Nguyễn Văn A")
+                        .param("username", "new_member")
+                        .param("email", "new_member@example.com")
+                        .param("password", "StrongPass1!")
+                        .param("confirmPassword", "StrongPass1!"))
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attributeExists("success"));
+        verify(userService).register(any(RegistrationForm.class));
+    }
+
+    @Test
+    void normalUserLoginLogoutProfileAndAdminIsolation() throws Exception {
+        String rawPassword = UUID.randomUUID() + "Aa1!";
+        User member = new User();
+        member.setFullName("Trần Thị B");
+        member.setUsername("member_b");
+        member.setEmail("member_b@example.com");
+        member.setPasswordHash(encoder.encode(rawPassword));
+        when(users.findByUsernameIgnoreCase("member_b@example.com")).thenReturn(Optional.empty());
+        when(users.findByEmailIgnoreCase("member_b@example.com")).thenReturn(Optional.of(member));
+        when(userService.findByUsername("member_b")).thenReturn(Optional.of(member));
+        when(admins.findByUsername("member_b")).thenReturn(Optional.empty());
+
+        mvc.perform(get("/profile")).andExpect(redirectedUrl("http://localhost/login"));
+        mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(view().name("login"));
+
+        // Normal user cannot log into /admin/login
+        mvc.perform(post("/admin/login").with(csrf())
+                        .param("username", "member_b").param("password", rawPassword))
+                .andExpect(redirectedUrl("/admin/login?error")).andExpect(unauthenticated());
+
+        // Normal user logs into /login using email
+        var login = mvc.perform(post("/login").with(csrf())
+                        .param("username", "member_b@example.com").param("password", rawPassword))
+                .andExpect(redirectedUrl("/")).andExpect(authenticated().withRoles("USER")).andReturn();
+        var session = (org.springframework.mock.web.MockHttpSession) login.getRequest().getSession(false);
+
+        mvc.perform(get("/profile").session(session)).andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attribute("profileUsername", "member_b"))
+                .andExpect(model().attribute("profileEmail", "member_b@example.com"));
+
+        // ROLE_USER is forbidden from /admin routes
+        mvc.perform(get("/admin").session(session)).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/tutorials/new").session(session)).andExpect(status().isForbidden());
+        mvc.perform(post("/admin/deals/1/delete").session(session).with(csrf())).andExpect(status().isForbidden());
+
+        mvc.perform(post("/logout").session(session).with(csrf()))
+                .andExpect(redirectedUrl("/login?logout")).andExpect(unauthenticated());
+        org.assertj.core.api.Assertions.assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    void tutorialsListingLocalVideoAndAdminPinAuthorizationWork() throws Exception {
+        Tutorial featured = new Tutorial();
+        featured.setTitle("AI Combo Guide");
+        featured.setCategory("Music AI / Video AI");
+        featured.setDescription("Build an AI music video.");
+        featured.setDifficulty("Beginner");
+        featured.setDuration("3:45");
+        featured.setThumbnailUrl("/images/tutorials/ai-combo-music-video-thumbnail.png");
+        featured.setVideoEmbedUrl("/videos/AI_Combo_Music_Video_Beginners_Guide.mp4");
+        featured.setToolsUsed("ChatGPT, Google Antigravity, Google Flow");
+        featured.setPromptText("Prompt");
+        featured.setStepsContent("Step 1");
+        featured.setFeatured(true);
+        featured.setCreatedAt(LocalDateTime.now());
+        when(tutorials.search("", "")).thenReturn(List.of(featured));
+        when(tutorials.get(42L)).thenReturn(featured);
+        when(tutorials.toggleFeatured(42L)).thenReturn(false);
+
+        mvc.perform(get("/tutorials"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("tutorials"))
+                .andExpect(model().attributeExists("tutorials"));
+
+        mvc.perform(get("/tutorials/42"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("detail"))
+                .andExpect(model().attribute("localVideoUrl", "/videos/AI_Combo_Music_Video_Beginners_Guide.mp4"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<video")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Featured")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Beginner")));
+
+        mvc.perform(post("/admin/tutorials/42/pin").with(csrf()))
+                .andExpect(redirectedUrl("http://localhost/admin/login"));
+        mvc.perform(post("/admin/tutorials/42/pin").with(user("member").roles("USER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/tutorials/42/pin").with(user("reviewer").roles("ADMIN")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/tutorials/42/pin").with(user("reviewer").roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/tutorials"))
+                .andExpect(flash().attributeExists("success"));
+        verify(tutorials).toggleFeatured(42L);
+    }
+}

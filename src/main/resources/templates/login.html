@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Sign in')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('login')}"></header>
+        <main class="shell page-space" id="main">
+            <div class="login-wrap">
+                <div class="login-art" aria-hidden="true"></div>
+                <section class="login-form">
+                    <p class="overline">AI Hub Studio</p>
+                    <h1>Sign in<span>.</span></h1>
+                    <p>Sign in with your username or email to access your AI Hub account.</p>
+                    <div th:replace="~{fragments :: flash}"></div>
+                    <p class="alert alert-danger" th:if="${param.error}" role="alert">
+                        Incorrect username, email, or password.
+                    </p>
+                    <p class="alert alert-success" th:if="${param.logout}" role="status">You have signed out.</p>
+                    <form th:action="@{/login}" method="post">
+                        <label for="username">Username or email</label>
+                        <input
+                            class="form-control"
+                            id="username"
+                            name="username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        />
+                        <label for="password">Password</label>
+                        <div class="password-wrap">
+                            <input
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                type="password"
+                                autocomplete="current-password"
+                                required
+                            />
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle-password="password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show password
+                            </button>
+                        </div>
+                        <button class="action" type="submit">
+                            Sign in <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Don’t have an account? <a th:href="@{/register}">Register now</a>
+                    </p>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

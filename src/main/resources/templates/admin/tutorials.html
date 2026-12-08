@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Manage tutorials')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('admin')}"></header>
+        <main class="shell page-space" id="main">
+            <div th:replace="~{fragments :: adminNav('tutorials')}"></div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <div class="section-head admin-title">
+                <div>
+                    <p class="overline">Content management</p>
+                    <h1>Tutorials<span>.</span></h1>
+                </div>
+                <a class="action" th:href="@{/admin/tutorials/new}">+ Add tutorial</a>
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(tutorials)}">
+                <table class="table align-middle admin-table">
+                    <thead>
+                        <tr>
+                            <th>Tutorial title</th>
+                            <th>Status</th>
+                            <th>Category</th>
+                            <th>Tools</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${tutorials}">
+                            <th scope="row" th:text="${r.title}"></th>
+                            <td>
+                                <span class="badge-featured" th:if="${r.featuredTutorial}">Featured</span>
+                                <span class="pill-label" th:unless="${r.featuredTutorial}">Standard</span>
+                            </td>
+                            <td><span class="pill-label" th:text="${r.category}"></span></td>
+                            <td>
+                                <div th:replace="~{fragments :: toolChips(${r.toolBadges})}"></div>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <form th:action="@{/admin/tutorials/{id}/pin(id=${r.id})}" method="post">
+                                        <button
+                                            type="submit"
+                                            class="text-button pin-toggle"
+                                            th:text="${r.featuredTutorial ? 'Unpin' : 'Pin'}"
+                                            th:aria-label="|${r.featuredTutorial ? 'Unpin' : 'Pin'} ${r.title}|"
+                                        ></button>
+                                    </form>
+                                    <a
+                                        th:href="@{/admin/tutorials/{id}/edit(id=${r.id})}"
+                                        th:aria-label="|Edit ${r.title}|"
+                                        >Edit</a
+                                    >
+                                    <form
+                                        th:action="@{/admin/tutorials/{id}/delete(id=${r.id})}"
+                                        method="post"
+                                        data-confirm-delete
+                                        th:attr="data-record-name=${r.title}"
+                                    >
+                                        <button type="submit" class="danger" th:aria-label="|Delete ${r.title}|">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(tutorials)}">
+                <h2>No tutorials yet</h2>
+                <a th:href="@{/admin/tutorials/new}">Create the first tutorial</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

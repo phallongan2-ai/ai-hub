@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Creative studio')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('home')}"></header>
+        <main class="shell" id="main">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="hero-copy">
+                    <p class="hero-kicker"><span aria-hidden="true">●</span> AI COMBO STUDIO</p>
+                    <h1 id="hero-title">Make videos and<br /><em>music with AI.</em></h1>
+                    <p>
+                        Go from first draft to final cut. Combine AI tools with step-by-step tutorials, videos, and sample prompts.
+                    </p>
+                    <a class="action action-cream" href="#tutorials"
+                        >Explore tutorials <span aria-hidden="true">↓</span></a
+                    >
+                </div>
+                <div class="hero-art">
+                    <img
+                        th:src="@{/images/hero-music-studio.jpg}"
+                        alt="Music recording studio with drums, electric guitars, keyboards, microphone, and warm spotlights"
+                        fetchpriority="high"
+                    />
+                </div>
+            </section>
+            <section id="tutorials" class="library" aria-labelledby="library-title">
+                <div class="section-head">
+                    <div>
+                        <p class="overline">Practice library</p>
+                        <h2 id="library-title">AI Combo Tutorials<span>.</span></h2>
+                    </div>
+                    <form class="searchbox" method="get" th:action="@{/#tutorials}">
+                        <input type="hidden" name="category" th:value="${category}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            aria-label="Search tutorials"
+                            name="search"
+                            placeholder="Search tutorials…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
+                </div>
+                <div class="filter-row">
+                    <div class="pills" aria-label="Filter tutorials">
+                        <a
+                            th:href="@{/(search=${search})}+'#tutorials'"
+                            th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                            >All</a
+                        >
+                        <a
+                            th:each="c : ${categories}"
+                            th:href="@{/(search=${search},category=${c})}+'#tutorials'"
+                            th:text="${c}"
+                            th:classappend="${category == c} ? 'selected'"
+                        ></a>
+                    </div>
+                    <div class="filter-meta">
+                        <small th:text="|Tutorials: ${#lists.size(tutorials)}|"></small>
+                        <a class="more-link" th:href="@{/tutorials}">All tutorials <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <article class="featured-tutorial" th:if="${featuredTutorial != null}" aria-label="Featured tutorial">
+                    <div
+                        class="featured-media"
+                        th:with="cover=${#strings.containsIgnoreCase(featuredTutorial.toolsUsed,'Moises') ? 'studio' : (featuredTutorial.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(featuredTutorial.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                    >
+                        <a th:href="@{/tutorials/{id}(id=${featuredTutorial.id})}" class="featured-media-link" tabindex="-1" aria-hidden="true">
+                            <img
+                                th:src="${featuredTutorial.safeThumbnailUrl != null ? featuredTutorial.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                th:alt="|${featuredTutorial.title} thumbnail|"
+                                loading="eager"
+                            />
+                        </a>
+                        <span class="video-duration-pill" th:if="${!#strings.isEmpty(featuredTutorial.duration)}" th:text="${featuredTutorial.duration}"></span>
+                    </div>
+                    <div class="featured-body">
+                        <div class="tutorial-badges">
+                            <span class="badge-featured">Featured</span>
+                            <span class="badge-difficulty" th:if="${!#strings.isEmpty(featuredTutorial.difficulty)}" th:text="${featuredTutorial.difficulty}">Beginner</span>
+                            <span class="pill-label" th:text="${featuredTutorial.category}">Music AI / Video AI</span>
+                        </div>
+                        <p class="card-date" th:text="${#temporals.format(featuredTutorial.createdAt,'MMM d, yyyy')}"></p>
+                        <h3 th:text="${featuredTutorial.title}"></h3>
+                        <p class="featured-desc" th:if="${!#strings.isEmpty(featuredTutorial.description)}" th:text="${featuredTutorial.description}"></p>
+                        <div class="featured-tools-wrap">
+                            <b>Tools used</b>
+                            <div th:replace="~{fragments :: toolChips(${featuredTutorial.toolBadges})}"></div>
+                        </div>
+                        <div class="featured-actions">
+                            <a class="action btn-watch-tutorial" th:href="@{/tutorials/{id}(id=${featuredTutorial.id})}"
+                                >Watch Tutorial <span aria-hidden="true">→</span></a
+                            >
+                        </div>
+                    </div>
+                </article>
+                <div class="card-grid" th:unless="${#lists.isEmpty(gridTutorials)}">
+                    <a
+                        class="tutorial-card"
+                        th:each="t : ${gridTutorials}"
+                        th:href="@{/tutorials/{id}(id=${t.id})}"
+                    >
+                        <div
+                            class="card-image"
+                            th:with="cover=${#strings.containsIgnoreCase(t.toolsUsed,'Moises') ? 'studio' : (t.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(t.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                        >
+                            <img
+                                th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                alt=""
+                                loading="lazy"
+                            /><span
+                                class="card-category"
+                                th:text="${t.category}"
+                            ></span
+                            ><span
+                                class="video-duration-pill"
+                                th:if="${!#strings.isEmpty(t.duration)}"
+                                th:text="${t.duration}"
+                            ></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="tutorial-badges" th:if="${t.featuredTutorial or !#strings.isEmpty(t.difficulty)}">
+                                <span class="badge-featured" th:if="${t.featuredTutorial}">Featured</span>
+                                <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
+                            </div>
+                            <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>
+                            <h3 th:text="${t.title}"></h3>
+                            <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
+                            <div class="card-tools">
+                                <div th:replace="~{fragments :: toolChips(${t.toolBadges})}"></div>
+                                <b aria-hidden="true">↗</b>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div th:if="${#lists.isEmpty(tutorials)}" class="empty">
+                    <h3>No tutorials found</h3>
+                    <p>Try a different search term or browse the full library.</p>
+                    <a th:href="@{/#tutorials}">View all tutorials</a>
+                </div>
+            </section>
+            <section class="offers-section" aria-labelledby="offers-title">
+                <div class="section-head">
+                    <div>
+                        <p class="overline">Verified free access</p>
+                        <h2 id="offers-title">Free AI Tools &amp; Best Deals<span>.</span></h2>
+                        <p class="section-sub">
+                            Start with legitimate free plans, daily credits, and student benefits—optional paid upgrades listed separately.
+                        </p>
+                    </div>
+                    <a class="more-link" th:href="@{/deals}"
+                        >All AI Tools &amp; Deals <span aria-hidden="true">→</span></a
+                    >
+                </div>
+                <div class="card-grid">
+                    <th:block th:each="d : ${featuredDeals}"
+                        ><article th:replace="~{fragments :: dealCard(${d})}"></article
+                    ></th:block>
+                </div>
+                <p th:if="${#lists.isEmpty(featuredDeals)}" class="empty">
+                    The first tool guide will appear here.
+                </p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

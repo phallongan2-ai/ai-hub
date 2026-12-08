@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Tutorial editor')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('admin')}"></header>
+        <main class="shell page-space" id="main">
+            <div th:replace="~{fragments :: adminNav('tutorials')}"></div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <a class="back" th:href="@{/admin/tutorials}">← Tutorial list</a>
+            <div class="editor">
+                <h1 th:text="${editing ? 'Edit tutorial' : 'Add tutorial'}"></h1>
+                <form
+                    th:object="${tutorial}"
+                    th:action="${editing} ? @{/admin/tutorials/{id}/edit(id=${formId})} : @{/admin/tutorials/new}"
+                    method="post"
+                >
+                    <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        Check the highlighted fields below.
+                        <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="title">Tutorial title</label>
+                        <input
+                            id="title"
+                            class="form-control"
+                            type="text"
+                            th:field="*{title}"
+                            maxlength="200"
+                            required
+                        />
+                        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" class="form-select" th:field="*{category}" required>
+                            <option value="">Select a category</option>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                        </select>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('category')}"
+                            th:errors="*{category}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="description">Short description</label>
+                        <textarea
+                            id="description"
+                            class="form-control"
+                            th:field="*{description}"
+                            rows="2"
+                            maxlength="600"
+                        ></textarea>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('description')}"
+                            th:errors="*{description}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="difficulty">Difficulty</label>
+                        <select id="difficulty" class="form-select" th:field="*{difficulty}">
+                            <option value="">Optional difficulty</option>
+                            <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('difficulty')}"
+                            th:errors="*{difficulty}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="duration">Video duration</label>
+                        <input
+                            id="duration"
+                            class="form-control"
+                            type="text"
+                            th:field="*{duration}"
+                            placeholder="e.g. 3:45"
+                            maxlength="24"
+                        />
+                        <p class="field-error" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="thumbnailUrl">Thumbnail image path or HTTPS URL</label>
+                        <input
+                            id="thumbnailUrl"
+                            class="form-control"
+                            type="text"
+                            th:field="*{thumbnailUrl}"
+                            placeholder="/images/tutorials/ai-combo-music-video-thumbnail.png"
+                            maxlength="512"
+                        />
+                        <small>Optional 16:9 thumbnail image path or HTTPS URL.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('thumbnailUrl')}"
+                            th:errors="*{thumbnailUrl}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="videoEmbedUrl">Video link or local MP4 path</label>
+                        <input
+                            id="videoEmbedUrl"
+                            class="form-control"
+                            type="text"
+                            th:field="*{videoEmbedUrl}"
+                            maxlength="512"
+                            required
+                        />
+                        <small>Use an official YouTube/TikTok HTTPS embed URL or a /videos/*.mp4 local path.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('videoEmbedUrl')}"
+                            th:errors="*{videoEmbedUrl}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="toolsUsed">Tools used</label>
+                        <input
+                            id="toolsUsed"
+                            class="form-control"
+                            type="text"
+                            th:field="*{toolsUsed}"
+                            maxlength="500"
+                            required
+                        />
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('toolsUsed')}"
+                            th:errors="*{toolsUsed}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="stepsContent">Steps</label>
+                        <textarea
+                            id="stepsContent"
+                            class="form-control"
+                            th:field="*{stepsContent}"
+                            rows="6"
+                            maxlength="16000"
+                            required
+                        ></textarea>
+                        <small>Write one step per line.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('stepsContent')}"
+                            th:errors="*{stepsContent}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="promptText">Sample prompt</label>
+                        <textarea
+                            id="promptText"
+                            class="form-control"
+                            th:field="*{promptText}"
+                            rows="4"
+                            maxlength="16000"
+                            required
+                        ></textarea>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('promptText')}"
+                            th:errors="*{promptText}"
+                        ></p>
+                    </div>
+                    <div class="field checkbox-group">
+                        <label class="checkbox-label" for="featured">
+                            <input id="featured" type="checkbox" th:field="*{featured}" />
+                            Pin as featured tutorial on homepage and Tutorials page
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="action">Save tutorial</button
+                        ><a th:href="@{/admin/tutorials}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

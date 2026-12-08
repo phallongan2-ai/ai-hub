@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Notice')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('')}"></header>
+        <main id="main" class="shell page-space">
+            <div class="empty">
+                <p class="overline" th:text="|HTTP ${status}|"></p>
+                <h1
+                    th:text="${status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : 'We couldn’t process your request')}"
+                ></h1>
+                <p>Return to the library to continue.</p>
+                <a class="action" th:href="@{/}">Back to home</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

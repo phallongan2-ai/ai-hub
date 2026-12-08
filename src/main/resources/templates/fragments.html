@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:fragment="head(title)">
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title th:text="|${title} · AI Hub|">AI Hub</title>
+        <script th:src="@{/js/theme.js}"></script>
+        <link rel="icon" th:href="@{/images/mark.svg}" type="image/svg+xml" />
+        <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}" />
+        <link rel="stylesheet" th:href="@{/css/style.css}" />
+        <script defer th:src="@{/js/main.js}"></script>
+    </head>
+    <body>
+        <header th:fragment="header(active)" class="site-head">
+            <a href="#main" class="skip">Skip to content</a>
+            <nav class="shell topbar" aria-label="Main navigation">
+                <a class="brand" th:href="@{/}"
+                    ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>AI Hub<span
+                        class="brand-dot"
+                        >.</span
+                    ></a
+                >
+                <div class="site-nav">
+                    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
+                    <a th:href="@{/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'"
+                        >Tutorials</a
+                    >
+                    <a th:href="@{/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a>
+                    <a th:href="@{/deals#contact-shop}">Contact Shop</a>
+                </div>
+                <label class="theme-switch" for="theme-preference" title="Choose theme">
+                    <span class="visually-hidden" id="theme-label">Choose theme</span>
+                    <svg class="theme-icon theme-sun" width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                    </svg>
+                    <svg class="theme-icon theme-moon" width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.8 13.1a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
+                    </svg>
+                    <select id="theme-preference" aria-labelledby="theme-label" title="Choose theme">
+                        <option value="light">☀️ Light Mode</option>
+                        <option value="dark">🌙 Dark Mode</option>
+                        <option value="system" selected>💻 System Default</option>
+                    </select>
+                </label>
+                <div class="nav-auth" th:unless="${navAuthenticated == true}">
+                    <a class="admin-link" th:href="@{/login}" th:classappend="${active == 'login'} ? 'active'"
+                        >Sign in</a
+                    >
+                    <a
+                        class="nav-register"
+                        th:href="@{/register}"
+                        th:classappend="${active == 'register'} ? 'active'"
+                        >Register</a
+                    >
+                </div>
+                <div class="nav-auth" th:if="${navAuthenticated == true}">
+                    <span class="nav-user" th:text="${navDisplayName}">User</span>
+                    <a
+                        class="admin-link"
+                        th:if="${navIsAdmin == true}"
+                        th:href="@{/admin}"
+                        th:classappend="${active == 'admin'} ? 'active'"
+                        ><span aria-hidden="true" class="person-icon"></span>Admin</a
+                    >
+                    <a
+                        class="nav-profile"
+                        th:href="@{/profile}"
+                        th:classappend="${active == 'profile'} ? 'active'"
+                        >My account</a
+                    >
+                    <form th:if="${active != 'admin'}" th:action="@{/logout}" method="post" class="nav-logout-form">
+                        <button class="text-button nav-logout" type="submit">Sign out</button>
+                    </form>
+                </div>
+            </nav>
+        </header>
+        <footer th:fragment="footer" class="site-foot">
+            <div class="shell">
+                <b>AI Hub<span class="brand-dot">.</span></b
+                ><span>Project 1 · Phal Longan</span><a th:href="@{/deals}">AI Deals</a>
+            </div>
+        </footer>
+        <div th:fragment="adminNav(active)" class="admin-nav">
+            <nav aria-label="Admin navigation">
+                <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Overview</a
+                ><a th:href="@{/admin/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'"
+                    >Tutorials</a
+                ><a th:href="@{/admin/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a>
+            </nav>
+            <form th:action="@{/admin/logout}" method="post">
+                <button class="text-button" type="submit">Sign out</button>
+            </form>
+        </div>
+        <div
+            th:fragment="flash"
+            th:if="${success}"
+            role="status"
+            class="alert alert-success"
+            th:text="${success}"
+        ></div>
+        <div
+            th:fragment="toolLogoCard(badge)"
+            class="tool-logo"
+            th:classappend="|${badge.lightSurface ? ' tool-logo-light' : ''}${badge.hasDarkLogo() ? ' has-dark-logo' : ''}${!badge.official ? ' tool-logo-neutral' : ''}|"
+        >
+            <img
+                class="tool-logo-img-light"
+                th:src="${badge.logoUrl}"
+                th:alt="|${badge.name} logo|"
+                width="44"
+                height="44"
+                loading="lazy"
+            />
+            <img
+                th:if="${badge.hasDarkLogo()}"
+                class="tool-logo-img-dark"
+                th:src="${badge.darkLogoUrl}"
+                th:alt="|${badge.name} logo|"
+                width="44"
+                height="44"
+                loading="lazy"
+            />
+        </div>
+        <span
+            th:fragment="toolLogoSm(badge)"
+            class="tool-logo-sm"
+            th:classappend="|${badge.lightSurface ? ' tool-logo-light' : ''}${badge.hasDarkLogo() ? ' has-dark-logo' : ''}${!badge.official ? ' tool-logo-neutral' : ''}|"
+        >
+            <img
+                class="tool-logo-img-light"
+                th:src="${badge.logoUrl}"
+                th:alt="|${badge.name} logo|"
+                width="20"
+                height="20"
+                loading="lazy"
+            />
+            <img
+                th:if="${badge.hasDarkLogo()}"
+                class="tool-logo-img-dark"
+                th:src="${badge.darkLogoUrl}"
+                th:alt="|${badge.name} logo|"
+                width="20"
+                height="20"
+                loading="lazy"
+            />
+        </span>
+        <div th:fragment="toolChips(badges)" class="tool-chips">
+            <span class="tool-chip" th:each="tool : ${badges}">
+                <span th:replace="~{fragments :: toolLogoSm(${tool})}"></span>
+                <span class="tool-chip-name" th:text="${tool.name}">Tool</span>
+            </span>
+        </div>
+        <div th:fragment="workflowDiagram(badges)" class="workflow-diagram" role="list" aria-label="AI tool workflow">
+            <th:block th:each="tool, stat : ${badges}">
+                <span class="workflow-node" role="listitem">
+                    <span th:replace="~{fragments :: toolLogoSm(${tool})}"></span>
+                    <span class="workflow-node-name" th:text="${tool.name}">Tool</span>
+                </span>
+                <span class="workflow-arrow" th:unless="${stat.last}" aria-hidden="true">→</span>
+            </th:block>
+        </div>
+        <article th:fragment="dealCard(d)" class="deal-card" th:classappend="${d.hasFreeAccess()} ? 'deal-card-free'">
+            <div class="deal-heading">
+                <th:block th:with="badge=${d.toolBadge}">
+                    <div th:replace="~{fragments :: toolLogoCard(${badge})}"></div>
+                </th:block>
+                <div class="deal-title-wrap">
+                    <span class="meta" th:text="${d.categoryLabel}">Video AI</span>
+                    <h3 th:text="${d.toolName}">Tool</h3>
+                </div>
+            </div>
+            <div class="deal-badges" aria-label="Pricing and access highlights">
+                <span class="deal-badge" th:classappend="${d.freeAccessBadgeClass}" th:text="${d.freeAccessBadgeLabel}"
+                    >Free Forever</span
+                >
+                <span
+                    class="deal-badge badge-trial"
+                    th:if="${d.freeTrialAvailable and d.effectiveFreeAccessType != 'FREE_TRIAL'}"
+                    >Free Trial</span
+                >
+                <span class="deal-badge badge-student" th:if="${d.studentOfferAvailable}">Student Offer</span>
+            </div>
+            <div class="deal-start-price" th:classappend="${d.hasFreeAccess()} ? 'is-free' : 'is-paid'">
+                <small>Starting price</small>
+                <strong th:text="${d.startingPriceDisplay}">Free · $0.00</strong>
+            </div>
+            <div class="deal-block">
+                <span class="deal-label" th:text="${d.hasFreeAccess()} ? 'How to get free access' : 'Access guide'"
+                    >How to get free access</span
+                >
+                <p class="preserve" th:text="${d.freeMethod}"></p>
+            </div>
+            <div class="deal-block deal-limits" th:if="${!#strings.isEmpty(d.freeLimitations)}">
+                <span class="deal-label">Free plan limitations</span>
+                <p class="preserve" th:text="${d.freeLimitations}"></p>
+            </div>
+            <div
+                class="deal-student-box"
+                th:if="${d.studentOfferAvailable and !#strings.isEmpty(d.studentOfferDetails)}"
+            >
+                <span class="deal-label">Student offer</span>
+                <p class="preserve" th:text="${d.studentOfferDetails}"></p>
+            </div>
+            <div class="deal-upgrade">
+                <small>Optional Paid Upgrade</small>
+                <span th:text="${d.optionalPaidDisplay}">Check official pricing</span>
+            </div>
+            <div class="deal-footer">
+                <a
+                    th:if="${d.safeDealLink != null and d.hasFreeAccess()}"
+                    class="btn-free-access ref-link"
+                    th:href="${d.safeDealLink}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    th:aria-label="|Get free access to ${d.toolName} on the official website (opens in a new tab)|"
+                    >Get Free Access <span aria-hidden="true">↗</span></a
+                >
+                <a
+                    th:if="${d.safeDealLink != null and !d.hasFreeAccess()}"
+                    class="btn-official-link ref-link"
+                    th:href="${d.safeDealLink}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    th:aria-label="|Visit official pricing for ${d.toolName} (opens in a new tab)|"
+                    >Official Pricing <span aria-hidden="true">↗</span></a
+                >
+                <small class="deal-verified" th:if="${d.lastVerifiedDate != null}">
+                    Last verified:
+                    <time
+                        th:datetime="${d.lastVerifiedDate}"
+                        th:text="${#temporals.format(d.lastVerifiedDate,'MMM d, yyyy')}"
+                    ></time>
+                </small>
+            </div>
+        </article>
+    </body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Tutorials')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('tutorials')}"></header>
+        <main class="shell page-space" id="main">
+            <section class="page-intro">
+                <p class="overline">Practice library</p>
+                <h1>AI Combo Tutorials<span>.</span></h1>
+                <p>
+                    Step-by-step video walkthroughs combining ChatGPT, Google Antigravity, Google Flow, and AI music tools.
+                </p>
+            </section>
+            <div class="deals-toolbar">
+                <div class="pills" aria-label="Filter tutorials">
+                    <a
+                        th:href="@{/tutorials(search=${search})}"
+                        th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                        >All</a
+                    >
+                    <a
+                        th:each="c : ${categories}"
+                        th:href="@{/tutorials(search=${search},category=${c})}"
+                        th:text="${c}"
+                        th:classappend="${category == c} ? 'selected'"
+                    ></a>
+                </div>
+                <form class="searchbox" method="get" th:action="@{/tutorials}">
+                    <input type="hidden" name="category" th:value="${category}" /><span
+                        class="search-icon"
+                        aria-hidden="true"
+                    ></span
+                    ><input
+                        aria-label="Search tutorials"
+                        name="search"
+                        placeholder="Search tutorials…"
+                        th:value="${search}"
+                    /><button type="submit">Search</button>
+                </form>
+            </div>
+            <p class="result-count" th:text="|Tutorials: ${#lists.size(tutorials)}|"></p>
+            <div class="card-grid" th:unless="${#lists.isEmpty(tutorials)}">
+                <article
+                    class="tutorial-card tutorial-card-page"
+                    th:classappend="${t.featuredTutorial} ? 'tutorial-card-featured'"
+                    th:each="t : ${tutorials}"
+                >
+                    <div
+                        class="card-image"
+                        th:with="cover=${#strings.containsIgnoreCase(t.toolsUsed,'Moises') ? 'studio' : (t.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(t.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                    >
+                        <img
+                            th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                            th:alt="|${t.title} thumbnail|"
+                            loading="lazy"
+                        /><span class="card-category" th:text="${t.category}"></span
+                        ><span
+                            class="video-duration-pill"
+                            th:if="${!#strings.isEmpty(t.duration)}"
+                            th:text="${t.duration}"
+                        ></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="tutorial-badges" th:if="${t.featuredTutorial or !#strings.isEmpty(t.difficulty)}">
+                            <span class="badge-featured" th:if="${t.featuredTutorial}">Featured</span>
+                            <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
+                        </div>
+                        <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>
+                        <h3>
+                            <a th:href="@{/tutorials/{id}(id=${t.id})}" th:text="${t.title}"></a>
+                        </h3>
+                        <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
+                        <div class="card-tools">
+                            <div th:replace="~{fragments :: toolChips(${t.toolBadges})}"></div>
+                            <a class="action btn-watch-tutorial btn-watch-sm" th:href="@{/tutorials/{id}(id=${t.id})}"
+                                >Watch Tutorial <span aria-hidden="true">→</span></a
+                            >
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div th:if="${#lists.isEmpty(tutorials)}" class="empty">
+                <h3>No tutorials found</h3>
+                <p>Try a different search term or browse the full library.</p>
+                <a th:href="@{/tutorials}">View all tutorials</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

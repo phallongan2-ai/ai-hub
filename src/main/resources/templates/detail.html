@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head(${tutorial.title})}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('tutorials')}"></header>
+        <main id="main" class="shell page-space">
+            <a class="back" th:href="@{/#tutorials}">← Tutorial library</a>
+            <article class="article">
+                <div class="article-top">
+                    <span class="badge-featured" th:if="${tutorial.featuredTutorial}">Featured</span>
+                    <span class="badge-difficulty" th:if="${!#strings.isEmpty(tutorial.difficulty)}" th:text="${tutorial.difficulty}"></span>
+                    <span class="pill-label" th:text="${tutorial.category}"></span>
+                    <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.duration)}" th:text="${tutorial.duration}"></span>
+                    <time th:text="${#temporals.format(tutorial.createdAt,'MMM d, yyyy')}"></time>
+                </div>
+                <h1 th:text="${tutorial.title}"></h1>
+                <p class="article-desc" th:if="${!#strings.isEmpty(tutorial.description)}" th:text="${tutorial.description}"></p>
+                <div class="article-tools-wrap">
+                    <span class="article-tools-label">Tools used</span>
+                    <div th:replace="~{fragments :: toolChips(${tutorial.toolBadges})}"></div>
+                </div>
+                <section class="workflow-section" th:if="${#lists.size(tutorial.toolBadges) >= 2}" aria-label="AI workflow">
+                    <span class="article-tools-label">AI Workflow</span>
+                    <div th:replace="~{fragments :: workflowDiagram(${tutorial.toolBadges})}"></div>
+                </section>
+                <div th:if="${localVideoUrl}" class="ratio ratio-16x9 video local-video-wrap">
+                    <video
+                        class="local-video-player"
+                        controls
+                        playsinline
+                        preload="metadata"
+                        th:poster="${thumbnailUrl}"
+                        th:aria-label="|Tutorial video · ${tutorial.title}|"
+                    >
+                        <source th:src="${localVideoUrl}" type="video/mp4" />
+                        Your browser does not support HTML5 video playback.
+                    </video>
+                </div>
+                <div th:if="${localVideoUrl == null and embedUrl != null}" class="ratio ratio-16x9 video" data-video-player hidden>
+                    <button type="button" class="video-cover"
+                            th:classappend="${tutorial.category == 'Music AI'} ? 'music-cover'">
+                        <span><b aria-hidden="true">▶</b> Watch demo video</span>
+                    </button>
+                    <template><iframe
+                        th:src="${embedUrl}"
+                        th:title="|Demo video · ${tutorial.title}|"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowfullscreen
+                    ></iframe></template>
+                </div>
+                <p class="video-help" th:if="${videoLink}">
+                    <a th:href="${videoLink}" rel="noopener noreferrer" target="_blank"
+                        >Watch on the original site ↗</a
+                    >
+                </p>
+                <p th:if="${localVideoUrl == null and embedUrl == null and videoLink == null}" class="notice">
+                    This video is unavailable. You can still follow the steps below.
+                </p>
+                <h2>Steps</h2>
+                <ol class="step-list">
+                    <li th:each="step : ${steps}" th:text="${step}"></li>
+                </ol>
+                <section class="prompt-panel">
+                    <div>
+                        <h2>Sample prompt</h2>
+                        <button type="button" class="copy" data-copy-prompt>Copy prompt</button>
+                    </div>
+                    <pre id="prompt-text" tabindex="0" th:text="${tutorial.promptText}"></pre>
+                    <p class="copy-status" role="status" aria-live="polite"></p>
+                </section>
+            </article>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

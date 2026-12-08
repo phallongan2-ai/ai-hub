@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('AI Deal editor')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('admin')}"></header>
+        <main class="shell page-space" id="main">
+            <div th:replace="~{fragments :: adminNav('deals')}"></div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <a class="back" th:href="@{/admin/deals}">← AI Deals list</a>
+            <div class="editor">
+                <h1 th:text="${editing ? 'Edit AI Deal' : 'Add AI Deal'}"></h1>
+                <form
+                    th:object="${deal}"
+                    th:action="${editing} ? @{/admin/deals/{id}/edit(id=${formId})} : @{/admin/deals/new}"
+                    method="post"
+                >
+                    <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+                        Check the highlighted fields below.
+                        <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="toolName">Tool name</label>
+                        <input
+                            id="toolName"
+                            class="form-control"
+                            type="text"
+                            th:field="*{toolName}"
+                            maxlength="120"
+                            required
+                        />
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('toolName')}"
+                            th:errors="*{toolName}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" class="form-select" th:field="*{category}" required>
+                            <option value="">Select a category</option>
+                            <option
+                                th:each="entry : ${categories}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}"
+                            ></option>
+                        </select>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('category')}"
+                            th:errors="*{category}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="logoUrl">Official logo path or HTTPS URL (optional)</label>
+                        <div class="deal-logo-preview" th:if="${editing}" th:with="badge=${deal.toolBadge}">
+                            <div th:replace="~{fragments :: toolLogoCard(${badge})}"></div>
+                            <span th:text="|Current resolved logo for ${deal.toolName}|">Current resolved logo</span>
+                        </div>
+                        <input
+                            id="logoUrl"
+                            class="form-control"
+                            type="text"
+                            th:field="*{logoUrl}"
+                            placeholder="/images/logos/capcut.png or https://..."
+                            maxlength="512"
+                        />
+                        <small>Use a local /images/logos/ asset path or an HTTPS image URL. Leave blank to auto-match the official brand logo or neutral tool icon.</small>
+                        <p class="field-error" th:if="${#fields.hasErrors('logoUrl')}" th:errors="*{logoUrl}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="freeAccessType">Free access availability</label>
+                        <select id="freeAccessType" class="form-select" th:field="*{freeAccessType}" required>
+                            <option
+                                th:each="entry : ${freeAccessTypes}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}"
+                            ></option>
+                        </select>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('freeAccessType')}"
+                            th:errors="*{freeAccessType}"
+                        ></p>
+                    </div>
+                    <div class="field checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" th:field="*{hasFreeTrial}" />
+                            Also offers a time-limited Free Trial
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" th:field="*{hasStudentOffer}" />
+                            Has a verified Student Offer
+                        </label>
+                    </div>
+                    <div class="field">
+                        <label for="studentOfferDetails">Student offer details (optional)</label>
+                        <textarea
+                            id="studentOfferDetails"
+                            class="form-control"
+                            th:field="*{studentOfferDetails}"
+                            rows="2"
+                            maxlength="500"
+                            placeholder="Eligibility, verification (SheerID / .edu), region, expiration, auto-renewal notes."
+                        ></textarea>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('studentOfferDetails')}"
+                            th:errors="*{studentOfferDetails}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="freeMethod">How to get free access (instructions)</label>
+                        <textarea
+                            id="freeMethod"
+                            class="form-control"
+                            th:field="*{freeMethod}"
+                            rows="3"
+                            maxlength="16000"
+                            required
+                        ></textarea>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('freeMethod')}"
+                            th:errors="*{freeMethod}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="freeLimitations">Free plan limitations</label>
+                        <textarea
+                            id="freeLimitations"
+                            class="form-control"
+                            th:field="*{freeLimitations}"
+                            rows="3"
+                            maxlength="4000"
+                            placeholder="Watermarks, daily/monthly credit caps, resolution limits, non-commercial terms, regional notes."
+                        ></textarea>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('freeLimitations')}"
+                            th:errors="*{freeLimitations}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="optionalPaidPrice">Optional Paid Upgrade description (USD)</label>
+                        <input
+                            id="optionalPaidPrice"
+                            class="form-control"
+                            type="text"
+                            th:field="*{optionalPaidPrice}"
+                            maxlength="255"
+                            placeholder="e.g., From $9.99/month or $179.99/year"
+                        />
+                        <small>Displayed separately under Optional Paid Upgrade in USD (include billing cycle).</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('optionalPaidPrice')}"
+                            th:errors="*{optionalPaidPrice}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="cheapestPrice">Verified lowest monthly USD price (optional, for Cheapest Plans sort)</label>
+                        <input
+                            id="cheapestPrice"
+                            class="form-control"
+                            type="number"
+                            th:field="*{cheapestPrice}"
+                            min="0"
+                            max="9999999999999.99"
+                            step="0.01"
+                        />
+                        <small>Enter a verified USD amount with up to 2 decimals (for example, 9.99) or leave blank if unknown.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('cheapestPrice')}"
+                            th:errors="*{cheapestPrice}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="dealLink">Official website / pricing link</label>
+                        <input
+                            id="dealLink"
+                            class="form-control"
+                            type="url"
+                            th:field="*{dealLink}"
+                            maxlength="1024"
+                            required
+                        />
+                        <small>Enter the provider’s official HTTPS link.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('dealLink')}"
+                            th:errors="*{dealLink}"
+                        ></p>
+                    </div>
+                    <div class="field">
+                        <label for="lastVerifiedDate">Last verified date</label>
+                        <input
+                            id="lastVerifiedDate"
+                            class="form-control"
+                            type="date"
+                            th:field="*{lastVerifiedDate}"
+                        />
+                        <small>Defaults to today if left blank.</small>
+                        <p
+                            class="field-error"
+                            th:if="${#fields.hasErrors('lastVerifiedDate')}"
+                            th:errors="*{lastVerifiedDate}"
+                        ></p>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="action">Save AI Deal</button
+                        ><a th:href="@{/admin/deals}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

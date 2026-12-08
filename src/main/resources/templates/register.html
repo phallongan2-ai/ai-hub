@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Create an account')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('register')}"></header>
+        <main class="shell page-space" id="main">
+            <div class="login-wrap">
+                <div class="login-art" aria-hidden="true"></div>
+                <section class="login-form">
+                    <p class="overline">AI Hub Studio</p>
+                    <h1>Create an account<span>.</span></h1>
+                    <p>Create a member profile to explore AI Hub.</p>
+                    <form th:object="${form}" th:action="@{/register}" method="post">
+                        <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            Check the highlighted fields below.
+                            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="fullName">Full name</label>
+                            <input
+                                class="form-control"
+                                id="fullName"
+                                type="text"
+                                th:field="*{fullName}"
+                                autocomplete="name"
+                                maxlength="120"
+                                required
+                                autofocus
+                            />
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('fullName')}"
+                                th:errors="*{fullName}"
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label for="username">Username</label>
+                            <input
+                                class="form-control"
+                                id="username"
+                                type="text"
+                                th:field="*{username}"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="50"
+                                required
+                            />
+                            <small>Use 3–50 characters: A–Z, a–z, 0–9, periods, underscores, or hyphens.</small>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('username')}"
+                                th:errors="*{username}"
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input
+                                class="form-control"
+                                id="email"
+                                type="email"
+                                th:field="*{email}"
+                                autocomplete="email"
+                                maxlength="160"
+                                required
+                            />
+                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="password">Password</label>
+                            <div class="password-wrap">
+                                <input
+                                    class="form-control"
+                                    id="password"
+                                    type="password"
+                                    th:field="*{password}"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    data-password-strength
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-toggle-password="password"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show password
+                                </button>
+                            </div>
+                            <div class="strength-meter" aria-live="polite">
+                                <div class="strength-track"><span class="strength-bar" data-strength-bar></span></div>
+                                <small class="strength-hint" data-strength-text>
+                                    Use at least 8 characters and at most 72 UTF-8 bytes. Include A–Z, a–z, 0–9, and a character outside those ranges other than a space, tab, or line break.
+                                </small>
+                            </div>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('password')}"
+                                th:errors="*{password}"
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label for="confirmPassword">Confirm password</label>
+                            <div class="password-wrap">
+                                <input
+                                    class="form-control"
+                                    id="confirmPassword"
+                                    type="password"
+                                    th:field="*{confirmPassword}"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-toggle-password="confirmPassword"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show password
+                                </button>
+                            </div>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('confirmPassword')}"
+                                th:errors="*{confirmPassword}"
+                            ></p>
+                        </div>
+                        <button class="action" type="submit">
+                            Create an account <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Already have an account? <a th:href="@{/login}">Sign in</a>
+                    </p>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

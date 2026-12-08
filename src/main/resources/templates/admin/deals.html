@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Manage AI Deals')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('admin')}"></header>
+        <main class="shell page-space" id="main">
+            <div th:replace="~{fragments :: adminNav('deals')}"></div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <div class="section-head admin-title">
+                <div>
+                    <p class="overline">Content management</p>
+                    <h1>AI Deals<span>.</span></h1>
+                </div>
+                <a class="action" th:href="@{/admin/deals/new}">+ Add AI Deal</a>
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(deals)}">
+                <table class="table align-middle admin-table">
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Category</th>
+                            <th>Free access</th>
+                            <th>Optional paid (USD)</th>
+                            <th>Verified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${deals}">
+                            <th scope="row">
+                                <div class="admin-tool-cell">
+                                    <span th:replace="~{fragments :: toolLogoSm(${r.toolBadge})}"></span>
+                                    <span th:text="${r.toolName}"></span>
+                                </div>
+                            </th>
+                            <td><span class="pill-label" th:text="${r.categoryLabel}"></span></td>
+                            <td>
+                                <span
+                                    class="deal-badge"
+                                    th:classappend="${r.freeAccessBadgeClass}"
+                                    th:text="${r.freeAccessBadgeLabel}"
+                                ></span>
+                                <span class="deal-badge badge-student" th:if="${r.studentOfferAvailable}">Student</span>
+                            </td>
+                            <td th:text="${r.formattedUsdPrice}"></td>
+                            <td
+                                th:text="${r.lastVerifiedDate != null ? #temporals.format(r.lastVerifiedDate,'MMM d, yyyy') : '—'}"
+                            ></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a
+                                        th:href="@{/admin/deals/{id}/edit(id=${r.id})}"
+                                        th:aria-label="|Edit ${r.toolName}|"
+                                        >Edit</a
+                                    >
+                                    <form
+                                        th:action="@{/admin/deals/{id}/delete(id=${r.id})}"
+                                        method="post"
+                                        data-confirm-delete
+                                        th:attr="data-record-name=${r.toolName}"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="danger"
+                                            th:aria-label="|Delete ${r.toolName}|"
+                                        >
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(deals)}">
+                <h2>No AI Deals yet</h2>
+                <a th:href="@{/admin/deals/new}">Create the first AI Deal</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Free AI Tools & Best Deals')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('deals')}"></header>
+        <main class="shell page-space" id="main">
+            <a class="back" th:href="@{/}">← Home</a>
+            <div class="page-intro">
+                <p class="overline">Verified free access &amp; student guides</p>
+                <h1>Free AI Tools &amp; Best Deals<span>.</span></h1>
+                <p>
+                    Discover legitimate free plans, renewable credits, free trials, and verified student benefits first—with optional paid upgrades clearly separated.
+                </p>
+            </div>
+            <section id="contact-shop" class="contact-shop" aria-labelledby="contact-shop-title">
+                <div class="contact-shop-copy">
+                    <p class="overline contact-shop-kicker" th:text="${shopContact.label}">AI TOOLIFY SHOP</p>
+                    <h2 id="contact-shop-title">
+                        Looking for Affordable AI Subscriptions<span class="brand-dot">?</span>
+                    </h2>
+                    <p class="contact-shop-desc">
+                        Contact our shop for AI subscription inquiries, available offers, student-friendly options, and assistance choosing the right AI tools.
+                    </p>
+                    <ul class="contact-services" aria-label="Services offered">
+                        <li>AI subscription inquiries</li>
+                        <li>Affordable plan options</li>
+                        <li>Student-friendly offers, when available</li>
+                        <li>AI tool recommendations</li>
+                        <li>Direct Telegram support</li>
+                    </ul>
+                    <p class="contact-shop-disclaimer">
+                        Independent third-party support by <span th:text="${shopContact.name}">AI TOOLIFY</span>. Official provider free plans, student discounts, and direct pricing guides appear separately below.
+                    </p>
+                </div>
+                <div class="contact-shop-panel">
+                    <div class="contact-shop-brand">
+                        <span class="telegram-badge" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="12" fill="#229ED9" />
+                                <path
+                                    d="M17.3 7.6 15.1 17.6c-.16.72-.59.9-1.2.56l-3.32-2.45-1.6 1.54c-.18.18-.33.33-.67.33l.24-3.38 6.14-5.55c.27-.24-.06-.37-.41-.14l-7.59 4.78-3.27-1.02c-.71-.22-.72-.71.15-1.05l12.78-4.93c.59-.21 1.11.14.95 1.31Z"
+                                    fill="#FFFFFF"
+                                />
+                            </svg>
+                        </span>
+                        <div class="contact-shop-identity">
+                            <strong th:text="${shopContact.name}">AI TOOLIFY</strong>
+                            <span th:text="${shopContact.telegramUsername}">@AITOOLIFY_BOT</span>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="contact-qr-preview"
+                        th:if="${shopContact.qrImageAvailable}"
+                        data-open-qr-modal
+                        aria-haspopup="dialog"
+                        aria-controls="telegram-qr-modal"
+                        th:aria-label="|Preview ${shopContact.name} Telegram QR code|"
+                    >
+                        <img
+                            th:src="${shopContact.qrImagePath}"
+                            th:alt="|${shopContact.name} Telegram QR code|"
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                        />
+                    </button>
+                    <div class="contact-shop-buttons">
+                        <a
+                            th:if="${shopContact.safeTelegramUrl != null}"
+                            class="btn-telegram"
+                            th:href="${shopContact.safeTelegramUrl}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            th:aria-label="|Contact ${shopContact.name} via Telegram (${shopContact.telegramUsername}, opens in a new tab)|"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path
+                                    d="M20.665 3.717 2.935 10.554c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            <span>Contact via Telegram</span>
+                        </a>
+                        <button
+                            type="button"
+                            class="btn-qr-trigger"
+                            data-open-qr-modal
+                            aria-haspopup="dialog"
+                            aria-controls="telegram-qr-modal"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="7" rx="1" />
+                                <rect x="14" y="3" width="7" height="7" rx="1" />
+                                <rect x="3" y="14" width="7" height="7" rx="1" />
+                                <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1" />
+                            </svg>
+                            <span>Scan QR Code</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <div class="deals-filters">
+                <div class="filter-group">
+                    <span class="filter-label">Pricing &amp; access</span>
+                    <div class="pills pricing-pills" aria-label="Filter by pricing">
+                        <a
+                            th:each="entry : ${pricingFilters}"
+                            th:text="${entry.value}"
+                            th:href="@{/deals(search=${search},category=${category},pricing=${entry.key})}"
+                            th:classappend="${pricing == entry.key} ? 'selected'"
+                        ></a>
+                    </div>
+                </div>
+                <div class="deals-toolbar">
+                    <div class="filter-group">
+                        <span class="filter-label">Category</span>
+                        <div class="pills category-pills" aria-label="Filter by category">
+                            <a
+                                th:href="@{/deals(search=${search},pricing=${pricing})}"
+                                th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                                >All Categories</a
+                            ><a
+                                th:each="entry : ${categories}"
+                                th:text="${entry.value}"
+                                th:href="@{/deals(search=${search},category=${entry.key},pricing=${pricing})}"
+                                th:classappend="${category == entry.key} ? 'selected'"
+                            ></a>
+                        </div>
+                    </div>
+                    <form class="searchbox" th:action="@{/deals}" method="get">
+                        <input type="hidden" name="category" th:value="${category}" />
+                        <input type="hidden" name="pricing" th:value="${pricing}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            name="search"
+                            aria-label="Search by tool name"
+                            placeholder="Search by tool name…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
+                </div>
+            </div>
+            <p class="result-count" th:text="|Showing ${#lists.size(deals)} tools|"></p>
+            <div class="card-grid deals-grid">
+                <th:block th:each="d : ${deals}"
+                    ><article th:replace="~{fragments :: dealCard(${d})}"></article
+                ></th:block>
+            </div>
+            <div th:if="${#lists.isEmpty(deals)}" class="empty">
+                <h2>No tools found</h2>
+                <p>Try a different search term or clear one of the active filters.</p>
+                <a th:href="@{/deals}">Clear all filters</a>
+            </div>
+            <div
+                id="telegram-qr-modal"
+                class="shop-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="qr-modal-title"
+                hidden
+            >
+                <div class="shop-modal-backdrop" data-close-qr-modal></div>
+                <div class="shop-modal-card" role="document">
+                    <div class="shop-modal-head">
+                        <div class="shop-modal-brand">
+                            <span class="telegram-badge" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="12" fill="#229ED9" />
+                                    <path
+                                        d="M17.3 7.6 15.1 17.6c-.16.72-.59.9-1.2.56l-3.32-2.45-1.6 1.54c-.18.18-.33.33-.67.33l.24-3.38 6.14-5.55c.27-.24-.06-.37-.41-.14l-7.59 4.78-3.27-1.02c-.71-.22-.72-.71.15-1.05l12.78-4.93c.59-.21 1.11.14.95 1.31Z"
+                                        fill="#FFFFFF"
+                                    />
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="shop-modal-kicker" th:text="${shopContact.label}">AI TOOLIFY SHOP</p>
+                                <h2 id="qr-modal-title" th:text="${shopContact.name}">AI TOOLIFY</h2>
+                            </div>
+                        </div>
+                        <button type="button" class="shop-modal-x" data-close-qr-modal aria-label="Close modal">
+                            ×
+                        </button>
+                    </div>
+                    <div class="shop-modal-body">
+                        <div class="qr-frame" th:if="${shopContact.qrImageAvailable}">
+                            <img
+                                class="qr-image"
+                                th:src="${shopContact.qrImagePath}"
+                                th:alt="|${shopContact.name} Telegram QR code for ${shopContact.telegramUsername}|"
+                            />
+                        </div>
+                        <div class="qr-missing-notice" th:unless="${shopContact.qrImageAvailable}">
+                            <strong>Original Telegram QR image unavailable</strong>
+                            <p>
+                                Save your original Telegram QR code image at
+                                <code>src/main/resources/<wbr />static/images/<wbr />contact/<wbr />aitoolify-telegram-qr.png</code>
+                                to display it here, or open Telegram directly below.
+                            </p>
+                        </div>
+                        <p class="qr-username" id="shop-telegram-username" th:text="${shopContact.telegramUsername}">
+                            @AITOOLIFY_BOT
+                        </p>
+                        <p class="qr-instruction">Scan this QR code using Telegram to contact our shop.</p>
+                        <p class="qr-copy-status" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="shop-modal-actions">
+                        <a
+                            th:if="${shopContact.safeTelegramUrl != null}"
+                            class="btn-telegram"
+                            th:href="${shopContact.safeTelegramUrl}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open Telegram <span aria-hidden="true">↗</span>
+                        </a>
+                        <button
+                            type="button"
+                            class="btn-copy-username"
+                            data-copy-username
+                            th:attr="data-copy-value=${shopContact.telegramUsername}"
+                        >
+                            Copy Username
+                        </button>
+                        <button type="button" class="btn-modal-close" data-close-qr-modal>Close</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

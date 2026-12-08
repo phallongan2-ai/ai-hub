@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('My account')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('profile')}"></header>
+        <main class="shell page-space" id="main">
+            <a class="back" th:href="@{/}">← Home</a>
+            <div class="page-intro">
+                <p class="overline">Member profile</p>
+                <h1>My account<span>.</span></h1>
+                <p>Your AI Hub account details and settings.</p>
+            </div>
+
+            <div class="profile-sections">
+                <div class="alert alert-success" role="status" th:if="${profileSuccess}" th:text="${profileSuccess}"></div>
+                <div class="alert alert-success" role="status" th:if="${passwordSuccess}" th:text="${passwordSuccess}"></div>
+
+                <section class="profile-card" aria-labelledby="profile-name">
+                    <div class="profile-head">
+                        <span
+                            class="profile-avatar"
+                            aria-hidden="true"
+                            th:text="${#strings.substring(profileFullName,0,1)}"
+                            >A</span
+                        >
+                        <div>
+                            <span class="pill-label" th:text="${profileRole}">Member</span>
+                            <h2 id="profile-name" th:text="${profileFullName}">Full name</h2>
+                        </div>
+                    </div>
+                    <dl class="profile-grid">
+                        <div>
+                            <dt>Full name</dt>
+                            <dd th:text="${profileFullName}"></dd>
+                        </div>
+                        <div>
+                            <dt>Username</dt>
+                            <dd th:text="${profileUsername}"></dd>
+                        </div>
+                        <div th:if="${profileEmail != null}">
+                            <dt>Email</dt>
+                            <dd th:text="${profileEmail}"></dd>
+                        </div>
+                        <div th:if="${profileCreatedAt != null}">
+                            <dt>Account created</dt>
+                            <dd th:text="${#temporals.format(profileCreatedAt,'MMM d, yyyy HH:mm')}"></dd>
+                        </div>
+                    </dl>
+                    <div class="profile-actions">
+                        <a class="action" th:if="${profileIsAdmin}" th:href="@{/admin}"
+                            >Open admin dashboard <span aria-hidden="true">→</span></a
+                        >
+                        <a class="admin-link" th:href="@{/#tutorials}">Browse AI Combo Tutorials</a>
+                        <a class="admin-link" th:href="@{/deals}">Browse AI Deals</a>
+                        <form th:action="@{/logout}" method="post">
+                            <button class="danger" type="submit">Sign out</button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="profile-card" th:if="${!profileIsAdmin}" aria-labelledby="edit-profile-heading">
+                    <div class="profile-section-head">
+                        <p class="overline">Profile details</p>
+                        <h2 id="edit-profile-heading">Edit profile</h2>
+                        <p>Update your display name or email address. Your username stays fixed for sign-in.</p>
+                    </div>
+                    <form class="profile-form" th:object="${profileForm}" th:action="@{/profile}" method="post">
+                        <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            Check the highlighted fields below.
+                            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="profileFullName">Full name</label>
+                            <input
+                                class="form-control"
+                                id="profileFullName"
+                                type="text"
+                                th:field="*{fullName}"
+                                autocomplete="name"
+                                minlength="2"
+                                maxlength="120"
+                                required
+                            />
+                            <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="profileEmail">Email</label>
+                            <input
+                                class="form-control"
+                                id="profileEmail"
+                                type="email"
+                                th:field="*{email}"
+                                autocomplete="email"
+                                maxlength="160"
+                                required
+                            />
+                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                        </div>
+                        <div class="form-actions">
+                            <button class="action" type="submit">Save changes <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="profile-card" th:if="${!profileIsAdmin}" aria-labelledby="change-password-heading">
+                    <div class="profile-section-head">
+                        <p class="overline">Account security</p>
+                        <h2 id="change-password-heading">Change password</h2>
+                        <p>Verify your current password before setting a new one.</p>
+                    </div>
+                    <form class="profile-form" th:object="${passwordForm}" th:action="@{/profile/password}" method="post">
+                        <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+                            Check the highlighted fields below.
+                            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+                        </div>
+                        <div class="field">
+                            <label for="currentPassword">Current password</label>
+                            <div class="password-wrap">
+                                <input
+                                    class="form-control"
+                                    id="currentPassword"
+                                    type="password"
+                                    th:field="*{currentPassword}"
+                                    autocomplete="current-password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-toggle-password="currentPassword"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show password
+                                </button>
+                            </div>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('currentPassword')}"
+                                th:errors="*{currentPassword}"
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label for="newPassword">New password</label>
+                            <div class="password-wrap">
+                                <input
+                                    class="form-control"
+                                    id="newPassword"
+                                    type="password"
+                                    th:field="*{newPassword}"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    data-password-strength
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-toggle-password="newPassword"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show password
+                                </button>
+                            </div>
+                            <div class="strength-meter" aria-live="polite">
+                                <div class="strength-track"><span class="strength-bar" data-strength-bar></span></div>
+                                <small class="strength-hint" data-strength-text>
+                                    Use at least 8 characters and at most 72 UTF-8 bytes. Include A–Z, a–z, 0–9, and a character outside those ranges other than a space, tab, or line break.
+                                </small>
+                            </div>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('newPassword')}"
+                                th:errors="*{newPassword}"
+                            ></p>
+                        </div>
+                        <div class="field">
+                            <label for="confirmNewPassword">Confirm new password</label>
+                            <div class="password-wrap">
+                                <input
+                                    class="form-control"
+                                    id="confirmNewPassword"
+                                    type="password"
+                                    th:field="*{confirmNewPassword}"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    data-toggle-password="confirmNewPassword"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                >
+                                    Show password
+                                </button>
+                            </div>
+                            <p
+                                class="field-error"
+                                th:if="${#fields.hasErrors('confirmNewPassword')}"
+                                th:errors="*{confirmNewPassword}"
+                            ></p>
+                        </div>
+                        <div class="form-actions">
+                            <button class="action" type="submit">Update password <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>
