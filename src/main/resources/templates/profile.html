@@ -50,6 +50,7 @@
                         <a class="action" th:if="${profileIsAdmin}" th:href="@{/admin}"
                             >Open admin dashboard <span aria-hidden="true">→</span></a
                         >
+                        <a class="admin-link" th:if="${!profileIsAdmin}" th:href="@{/favorites}">My Favorites</a>
                         <a class="admin-link" th:href="@{/#tutorials}">Browse AI Combo Tutorials</a>
                         <a class="admin-link" th:href="@{/deals}">Browse AI Deals</a>
                         <form th:action="@{/logout}" method="post">

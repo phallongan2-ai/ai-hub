@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('My Favorites')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('favorites')}"></header>
+        <main class="shell page-space" id="main" data-favorites-page>
+            <a class="back" th:href="@{/tutorials}">← Tutorial library</a>
+            <div class="page-intro">
+                <p class="overline">Saved library</p>
+                <h1>My Favorites<span>.</span></h1>
+                <p>Tutorials you bookmarked for quick access.</p>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <p class="result-count" data-favorites-count th:text="|Saved tutorials: ${favoriteCount}|">
+                Saved tutorials: 0
+            </p>
+            <div class="card-grid" data-favorites-grid th:unless="${#lists.isEmpty(favorites)}">
+                <article
+                    class="tutorial-card tutorial-card-page"
+                    th:each="fav : ${favorites}"
+                    th:with="t=${fav.tutorial}"
+                    th:data-favorite-card="${t.id}"
+                >
+                    <div
+                        class="card-image"
+                        th:with="cover=${#strings.containsIgnoreCase(t.toolsUsed,'Moises') ? 'studio' : (t.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(t.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                    >
+                        <a class="card-image-link" th:href="@{/tutorials/{id}(id=${t.id})}" tabindex="-1" aria-hidden="true">
+                            <img
+                                th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                th:alt="|${t.title} thumbnail|"
+                                loading="lazy"
+                            />
+                        </a>
+                        <span class="card-category" th:text="${t.category}"></span>
+                        <th:block
+                            th:replace="~{fragments :: bookmarkButton(${t.id}, ${t.title}, true, '/favorites', 'card')}"
+                        ></th:block>
+                        <span
+                            class="video-duration-pill"
+                            th:if="${!#strings.isEmpty(t.duration)}"
+                            th:text="${t.duration}"
+                        ></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="tutorial-badges" th:if="${t.featuredTutorial or !#strings.isEmpty(t.difficulty)}">
+                            <span class="badge-featured" th:if="${t.featuredTutorial}">Featured</span>
+                            <span
+                                class="badge-difficulty"
+                                th:if="${!#strings.isEmpty(t.difficulty)}"
+                                th:text="${t.difficulty}"
+                            ></span>
+                        </div>
+                        <p class="card-date">
+                            Saved
+                            <time
+                                th:datetime="${fav.createdAt}"
+                                th:text="${#temporals.format(fav.createdAt,'MMM d, yyyy')}"
+                            ></time>
+                        </p>
+                        <h3>
+                            <a th:href="@{/tutorials/{id}(id=${t.id})}" th:text="${t.title}"></a>
+                        </h3>
+                        <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
+                        <div class="card-tools">
+                            <div th:replace="~{fragments :: toolChips(${t.toolBadges})}"></div>
+                            <div class="favorite-card-actions">
+                                <a class="action btn-watch-tutorial btn-watch-sm" th:href="@{/tutorials/{id}(id=${t.id})}"
+                                    >Watch Tutorial <span aria-hidden="true">→</span></a
+                                >
+                                <form th:action="@{/favorites/{id}/remove(id=${t.id})}" method="post">
+                                    <input type="hidden" name="returnTo" value="/favorites" />
+                                    <button class="danger" type="submit">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="empty" data-favorites-empty th:hidden="${!#lists.isEmpty(favorites)}">
+                <h2>No saved tutorials yet</h2>
+                <p>Click the bookmark icon on any tutorial card or detail page to save it here.</p>
+                <a class="action" th:href="@{/tutorials}">Browse AI Combo Tutorials <span aria-hidden="true">→</span></a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

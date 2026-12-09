@@ -5,13 +5,21 @@
         <header th:replace="~{fragments :: header('tutorials')}"></header>
         <main id="main" class="shell page-space">
             <a class="back" th:href="@{/#tutorials}">← Tutorial library</a>
+            <div th:replace="~{fragments :: flash}"></div>
             <article class="article">
-                <div class="article-top">
-                    <span class="badge-featured" th:if="${tutorial.featuredTutorial}">Featured</span>
-                    <span class="badge-difficulty" th:if="${!#strings.isEmpty(tutorial.difficulty)}" th:text="${tutorial.difficulty}"></span>
-                    <span class="pill-label" th:text="${tutorial.category}"></span>
-                    <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.duration)}" th:text="${tutorial.duration}"></span>
-                    <time th:text="${#temporals.format(tutorial.createdAt,'MMM d, yyyy')}"></time>
+                <div class="article-header-row">
+                    <div class="article-top">
+                        <span class="badge-featured" th:if="${tutorial.featuredTutorial}">Featured</span>
+                        <span class="badge-difficulty" th:if="${!#strings.isEmpty(tutorial.difficulty)}" th:text="${tutorial.difficulty}"></span>
+                        <span class="pill-label" th:text="${tutorial.category}"></span>
+                        <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.duration)}" th:text="${tutorial.duration}"></span>
+                        <time th:text="${#temporals.format(tutorial.createdAt,'MMM d, yyyy')}"></time>
+                    </div>
+                    <th:block th:if="${tutorial.id != null}">
+                        <th:block
+                            th:replace="~{fragments :: bookmarkButton(${tutorial.id}, ${tutorial.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(tutorial.id) : false}, '/tutorials/' + ${tutorial.id}, 'detail')}"
+                        ></th:block>
+                    </th:block>
                 </div>
                 <h1 th:text="${tutorial.title}"></h1>
                 <p class="article-desc" th:if="${!#strings.isEmpty(tutorial.description)}" th:text="${tutorial.description}"></p>

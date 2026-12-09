@@ -92,28 +92,40 @@
                             <a class="action btn-watch-tutorial" th:href="@{/tutorials/{id}(id=${featuredTutorial.id})}"
                                 >Watch Tutorial <span aria-hidden="true">→</span></a
                             >
+                            <th:block th:if="${featuredTutorial.id != null}">
+                                <th:block
+                                    th:replace="~{fragments :: bookmarkButton(${featuredTutorial.id}, ${featuredTutorial.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(featuredTutorial.id) : false}, '/#tutorials', 'detail')}"
+                                ></th:block>
+                            </th:block>
                         </div>
                     </div>
                 </article>
                 <div class="card-grid" th:unless="${#lists.isEmpty(gridTutorials)}">
-                    <a
-                        class="tutorial-card"
+                    <article
+                        class="tutorial-card tutorial-card-page"
                         th:each="t : ${gridTutorials}"
-                        th:href="@{/tutorials/{id}(id=${t.id})}"
                     >
                         <div
                             class="card-image"
                             th:with="cover=${#strings.containsIgnoreCase(t.toolsUsed,'Moises') ? 'studio' : (t.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(t.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
                         >
-                            <img
-                                th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
-                                alt=""
-                                loading="lazy"
-                            /><span
+                            <a class="card-image-link" th:href="@{/tutorials/{id}(id=${t.id})}" tabindex="-1" aria-hidden="true">
+                                <img
+                                    th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            </a>
+                            <span
                                 class="card-category"
                                 th:text="${t.category}"
-                            ></span
-                            ><span
+                            ></span>
+                            <th:block th:if="${t.id != null}">
+                                <th:block
+                                    th:replace="~{fragments :: bookmarkButton(${t.id}, ${t.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(t.id) : false}, '/#tutorials', 'card')}"
+                                ></th:block>
+                            </th:block>
+                            <span
                                 class="video-duration-pill"
                                 th:if="${!#strings.isEmpty(t.duration)}"
                                 th:text="${t.duration}"
@@ -125,14 +137,14 @@
                                 <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
                             </div>
                             <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>
-                            <h3 th:text="${t.title}"></h3>
+                            <h3><a th:href="@{/tutorials/{id}(id=${t.id})}" th:text="${t.title}"></a></h3>
                             <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
                             <div class="card-tools">
                                 <div th:replace="~{fragments :: toolChips(${t.toolBadges})}"></div>
-                                <b aria-hidden="true">↗</b>
+                                <a class="card-arrow-link" th:href="@{/tutorials/{id}(id=${t.id})}" th:aria-label="|Open ${t.title}|" aria-hidden="true">↗</a>
                             </div>
                         </div>
-                    </a>
+                    </article>
                 </div>
                 <div th:if="${#lists.isEmpty(tutorials)}" class="empty">
                     <h3>No tutorials found</h3>

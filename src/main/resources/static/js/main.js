@@ -195,3 +195,73 @@ if (qrModal) {
         });
     }
 }
+
+document.querySelectorAll("[data-bookmark-form]").forEach(form => {
+    form.addEventListener("submit", async event => {
+        if (!window.fetch || !window.FormData) return;
+        event.preventDefault();
+        const button = form.querySelector(".bookmark-btn");
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin"
+            });
+            if (!response.ok || response.redirected) {
+                form.submit();
+                return;
+            }
+            const data = await response.json();
+            const saved = Boolean(data.saved);
+            const title = form.dataset.tutorialTitle || "tutorial";
+            button.classList.toggle("is-saved", saved);
+            button.setAttribute("aria-pressed", saved ? "true" : "false");
+            button.setAttribute(
+                "aria-label",
+                saved ? `Remove ${title} from favorites` : `Save ${title} to favorites`
+            );
+            button.setAttribute(
+                "title",
+                saved ? "Saved in My Favorites — click to remove" : "Save to My Favorites"
+            );
+            const label = button.querySelector("[data-bookmark-label]");
+            if (label) {
+                label.textContent = saved ? "Saved" : "Save to Favorites";
+            }
+
+            const countBadge = document.querySelector("[data-nav-fav-count]");
+            if (countBadge && typeof data.count === "number") {
+                countBadge.textContent = String(data.count);
+                countBadge.hidden = data.count === 0;
+            }
+
+            const favPage = document.querySelector("[data-favorites-page]");
+            if (favPage && !saved) {
+                const card = form.closest("[data-favorite-card]");
+                if (card) card.remove();
+                const countText = favPage.querySelector("[data-favorites-count]");
+                const grid = favPage.querySelector("[data-favorites-grid]");
+                const empty = favPage.querySelector("[data-favorites-empty]");
+                const remaining = typeof data.count === "number"
+                    ? data.count
+                    : favPage.querySelectorAll("[data-favorite-card]").length;
+                if (countText) countText.textContent = `Saved tutorials: ${remaining}`;
+                if (remaining === 0) {
+                    if (grid) grid.hidden = true;
+                    if (empty) empty.hidden = false;
+                }
+            }
+        } catch {
+            form.submit();
+        } finally {
+            button.disabled = false;
+            form.removeAttribute("aria-busy");
+        }
+    });
+});

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.aicreator.aihub.model.Tutorial;
+import com.aicreator.aihub.repository.FavoriteTutorialRepository;
 import com.aicreator.aihub.repository.TutorialRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,9 +15,11 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class TutorialService {
     private final TutorialRepository repository;
+    private final FavoriteTutorialRepository favoriteRepository;
 
-    public TutorialService(TutorialRepository repository) {
+    public TutorialService(TutorialRepository repository, FavoriteTutorialRepository favoriteRepository) {
         this.repository = repository;
+        this.favoriteRepository = favoriteRepository;
     }
 
     public List<Tutorial> search(String search, String category) {
@@ -77,6 +80,8 @@ public class TutorialService {
 
     @Transactional
     public void delete(long id) {
-        repository.delete(get(id));
+        Tutorial tutorial = get(id);
+        favoriteRepository.deleteByTutorialId(id);
+        repository.delete(tutorial);
     }
 }

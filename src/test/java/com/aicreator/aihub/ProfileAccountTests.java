@@ -8,6 +8,7 @@ import com.aicreator.aihub.model.User;
 import com.aicreator.aihub.repository.AdminRepository;
 import com.aicreator.aihub.repository.UserRepository;
 import com.aicreator.aihub.service.AiDealService;
+import com.aicreator.aihub.service.FavoriteTutorialService;
 import com.aicreator.aihub.service.TutorialService;
 import com.aicreator.aihub.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,7 @@ class ProfileAccountTests {
     @MockitoBean TutorialService tutorials;
     @MockitoBean AiDealService deals;
     @MockitoBean UserService userService;
+    @MockitoBean FavoriteTutorialService favorites;
 
     @Test
     void userServiceProfileAndPasswordOperationsWork() {

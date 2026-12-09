@@ -49,12 +49,20 @@
                         class="card-image"
                         th:with="cover=${#strings.containsIgnoreCase(t.toolsUsed,'Moises') ? 'studio' : (t.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(t.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
                     >
-                        <img
-                            th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
-                            th:alt="|${t.title} thumbnail|"
-                            loading="lazy"
-                        /><span class="card-category" th:text="${t.category}"></span
-                        ><span
+                        <a class="card-image-link" th:href="@{/tutorials/{id}(id=${t.id})}" tabindex="-1" aria-hidden="true">
+                            <img
+                                th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                th:alt="|${t.title} thumbnail|"
+                                loading="lazy"
+                            />
+                        </a>
+                        <span class="card-category" th:text="${t.category}"></span>
+                        <th:block th:if="${t.id != null}">
+                            <th:block
+                                th:replace="~{fragments :: bookmarkButton(${t.id}, ${t.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(t.id) : false}, '/tutorials', 'card')}"
+                            ></th:block>
+                        </th:block>
+                        <span
                             class="video-duration-pill"
                             th:if="${!#strings.isEmpty(t.duration)}"
                             th:text="${t.duration}"
