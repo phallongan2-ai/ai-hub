@@ -196,6 +196,14 @@ if (qrModal) {
     }
 }
 
+document.querySelectorAll("[data-auto-submit]").forEach(select => {
+    select.addEventListener("change", () => {
+        if (select.form) {
+            select.form.submit();
+        }
+    });
+});
+
 document.querySelectorAll("[data-bookmark-form]").forEach(form => {
     form.addEventListener("submit", async event => {
         if (!window.fetch || !window.FormData) return;

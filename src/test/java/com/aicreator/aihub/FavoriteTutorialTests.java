@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -172,7 +174,8 @@ class FavoriteTutorialTests {
     @Test
     void tutorialCardsAndDetailShowBookmarkStatusForMembersAndSignInPromptForGuests() throws Exception {
         Tutorial tut = sampleTutorial(10L, "Suno AI Duet");
-        when(tutorials.search("", "")).thenReturn(List.of(tut));
+        when(tutorials.findPage("", "", "", "newest", 1, TutorialService.DEFAULT_PAGE_SIZE))
+                .thenReturn(new PageImpl<>(List.of(tut), PageRequest.of(0, TutorialService.DEFAULT_PAGE_SIZE), 1));
         when(tutorials.get(10L)).thenReturn(tut);
         when(favorites.getSavedTutorialIds("alice")).thenReturn(Set.of(10L));
         when(favorites.countForUser("alice")).thenReturn(1L);

@@ -3,12 +3,17 @@ package com.aicreator.aihub.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import com.aicreator.aihub.model.AiDeal;
 import com.aicreator.aihub.repository.AiDealRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +22,20 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional(readOnly = true)
 public class AiDealService {
+    public static final int DEFAULT_PAGE_SIZE = 6;
+    public static final int MAX_PAGE_SIZE = 24;
+    public static final Map<String, String> SORT_OPTIONS;
+
+    static {
+        Map<String, String> ordered = new LinkedHashMap<>();
+        ordered.put("recommended", "Recommended (Free first)");
+        ordered.put("price-asc", "Starting price: Low to High");
+        ordered.put("price-desc", "Starting price: High to Low");
+        ordered.put("name-asc", "Tool name (A–Z)");
+        ordered.put("name-desc", "Tool name (Z–A)");
+        SORT_OPTIONS = Map.copyOf(ordered);
+    }
+
     private final AiDealRepository repository;
 
     public AiDealService(AiDealRepository repository) {
@@ -28,13 +47,54 @@ public class AiDealService {
     }
 
     public List<AiDeal> search(String search, String category, String pricing) {
-        String normalizedSearch = search == null ? "" : search.strip();
+        String normalizedSearch = normalizeQuery(search);
         String normalizedCategory = normalizeCategory(category);
         String normalizedPricing = normalizePricing(pricing);
         if ("cheapest-plans".equals(normalizedPricing)) {
             return repository.searchCheapest(normalizedSearch, normalizedCategory);
         }
         return repository.searchByPricing(normalizedSearch, normalizedCategory, normalizedPricing);
+    }
+
+    public Page<AiDeal> findPage(String search, String category, String pricing, String sort, int page, int size) {
+        String normalizedSearch = normalizeQuery(search);
+        String normalizedCategory = normalizeCategory(category);
+        String normalizedPricing = normalizePricing(pricing);
+        String normalizedSort = normalizeSort(sort);
+        int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
+        int safePage = Math.max(1, page);
+
+        Page<AiDeal> result = queryBySort(
+                normalizedSearch, normalizedCategory, normalizedPricing, normalizedSort,
+                PageRequest.of(safePage - 1, safeSize));
+        if (result.getTotalPages() > 0 && safePage > result.getTotalPages()) {
+            result = queryBySort(
+                    normalizedSearch, normalizedCategory, normalizedPricing, normalizedSort,
+                    PageRequest.of(result.getTotalPages() - 1, safeSize));
+        }
+        return result;
+    }
+
+    private Page<AiDeal> queryBySort(String search, String category, String pricing, String sort, Pageable pageable) {
+        return switch (sort) {
+            case "price-asc" -> "cheapest-plans".equals(pricing)
+                    ? repository.findFilteredCheapest(search, category, pageable)
+                    : repository.findFilteredByPriceAsc(search, category, pricing, pageable);
+            case "price-desc" -> repository.findFilteredByPriceDesc(search, category, pricing, pageable);
+            case "name-asc" -> repository.findFilteredByNameAsc(search, category, pricing, pageable);
+            case "name-desc" -> repository.findFilteredByNameDesc(search, category, pricing, pageable);
+            default -> "cheapest-plans".equals(pricing)
+                    ? repository.findFilteredCheapest(search, category, pageable)
+                    : repository.findFilteredRecommended(search, category, pricing, pageable);
+        };
+    }
+
+    public static String normalizeQuery(String value) {
+        if (value == null) {
+            return "";
+        }
+        String trimmed = value.strip();
+        return trimmed.length() > 120 ? trimmed.substring(0, 120) : trimmed;
     }
 
     public static String normalizeCategory(String category) {
@@ -46,7 +106,7 @@ public class AiDealService {
             case "video", "video ai" -> "Video";
             case "music", "music ai" -> "Music";
             case "voice", "voice ai" -> "Voice";
-            default -> trimmed;
+            default -> "";
         };
     }
 
@@ -59,6 +119,14 @@ public class AiDealService {
             return "";
         }
         return AiDeal.PRICING_FILTERS.containsKey(key) ? key : "";
+    }
+
+    public static String normalizeSort(String sort) {
+        if (sort == null) {
+            return "recommended";
+        }
+        String key = sort.strip().toLowerCase(Locale.ROOT);
+        return SORT_OPTIONS.containsKey(key) ? key : "recommended";
     }
 
     public long count() {

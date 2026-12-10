@@ -11,34 +11,93 @@
                     Step-by-step video walkthroughs combining ChatGPT, Google Antigravity, Google Flow, and AI music tools.
                 </p>
             </section>
-            <div class="deals-toolbar">
-                <div class="pills" aria-label="Filter tutorials">
-                    <a
-                        th:href="@{/tutorials(search=${search})}"
-                        th:classappend="${#strings.isEmpty(category)} ? 'selected'"
-                        >All</a
-                    >
-                    <a
-                        th:each="c : ${categories}"
-                        th:href="@{/tutorials(search=${search},category=${c})}"
-                        th:text="${c}"
-                        th:classappend="${category == c} ? 'selected'"
-                    ></a>
+            <div class="deals-filters tutorials-filters">
+                <div class="deals-toolbar">
+                    <div class="filter-group">
+                        <span class="filter-label">Category</span>
+                        <div class="pills" aria-label="Filter tutorials by category">
+                            <a
+                                th:href="@{/tutorials(search=${search},tool=${tool},sort=${sort})}"
+                                th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                                >All</a
+                            >
+                            <a
+                                th:each="c : ${categories}"
+                                th:href="@{/tutorials(search=${search},category=${c},tool=${tool},sort=${sort})}"
+                                th:text="${c}"
+                                th:classappend="${category == c} ? 'selected'"
+                            ></a>
+                        </div>
+                    </div>
+                    <form class="searchbox" method="get" th:action="@{/tutorials}">
+                        <input type="hidden" name="category" th:value="${category}" />
+                        <input type="hidden" name="tool" th:value="${tool}" />
+                        <input type="hidden" name="sort" th:value="${sort}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            aria-label="Search tutorials by title, description, category, or AI tool"
+                            name="search"
+                            placeholder="Search title, category, or AI tool…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
                 </div>
-                <form class="searchbox" method="get" th:action="@{/tutorials}">
-                    <input type="hidden" name="category" th:value="${category}" /><span
-                        class="search-icon"
-                        aria-hidden="true"
-                    ></span
-                    ><input
-                        aria-label="Search tutorials"
-                        name="search"
-                        placeholder="Search tutorials…"
-                        th:value="${search}"
-                    /><button type="submit">Search</button>
+                <form class="filter-controls" method="get" th:action="@{/tutorials}">
+                    <input type="hidden" name="search" th:value="${search}" />
+                    <input type="hidden" name="category" th:value="${category}" />
+                    <div class="control-field">
+                        <label for="tutorial-tool-filter">AI Tool</label>
+                        <select
+                            id="tutorial-tool-filter"
+                            name="tool"
+                            class="form-select form-select-sm"
+                            data-auto-submit
+                        >
+                            <option value="">All AI Tools</option>
+                            <option
+                                th:each="item : ${availableTools}"
+                                th:value="${item}"
+                                th:text="${item}"
+                                th:selected="${#strings.equalsIgnoreCase(tool, item)}"
+                            ></option>
+                        </select>
+                    </div>
+                    <div class="control-field">
+                        <label for="tutorial-sort">Sort by</label>
+                        <select
+                            id="tutorial-sort"
+                            name="sort"
+                            class="form-select form-select-sm"
+                            data-auto-submit
+                        >
+                            <option
+                                th:each="entry : ${sortOptions}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}"
+                                th:selected="${sort == entry.key}"
+                            ></option>
+                        </select>
+                    </div>
+                    <noscript>
+                        <button class="btn-apply-filters" type="submit">Apply</button>
+                    </noscript>
+                    <a
+                        class="btn-clear-filters"
+                        th:if="${hasActiveFilters}"
+                        th:href="@{/tutorials}"
+                        >Clear Filters</a
+                    >
                 </form>
             </div>
-            <p class="result-count" th:text="|Tutorials: ${#lists.size(tutorials)}|"></p>
+            <div class="results-bar">
+                <p
+                    class="result-count"
+                    th:text="${totalTutorials == 0 ? 'Showing 0 matching tutorials' : 'Showing ' + startItem + '–' + endItem + ' of ' + totalTutorials + ' tutorials'}"
+                ></p>
+                <p class="result-page-meta" th:if="${totalPages > 1}" th:text="|Page ${currentPage} of ${totalPages}|"></p>
+            </div>
             <div class="card-grid" th:unless="${#lists.isEmpty(tutorials)}">
                 <article
                     class="tutorial-card tutorial-card-page"
@@ -87,10 +146,40 @@
                     </div>
                 </article>
             </div>
+            <nav class="pagination-bar" th:if="${totalPages > 1}" aria-label="Tutorials pagination">
+                <a
+                    class="page-link-btn"
+                    th:if="${currentPage > 1}"
+                    th:href="@{/tutorials(search=${search},category=${category},tool=${tool},sort=${sort},page=${currentPage - 1})}"
+                    >← Previous</a
+                >
+                <span class="page-link-btn is-disabled" th:unless="${currentPage > 1}" aria-disabled="true"
+                    >← Previous</span
+                >
+                <div class="page-numbers">
+                    <a
+                        class="page-link-btn"
+                        th:each="p : ${#numbers.sequence(1, totalPages)}"
+                        th:text="${p}"
+                        th:href="@{/tutorials(search=${search},category=${category},tool=${tool},sort=${sort},page=${p})}"
+                        th:classappend="${p == currentPage} ? 'is-active'"
+                        th:aria-current="${p == currentPage} ? 'page'"
+                    ></a>
+                </div>
+                <a
+                    class="page-link-btn"
+                    th:if="${currentPage < totalPages}"
+                    th:href="@{/tutorials(search=${search},category=${category},tool=${tool},sort=${sort},page=${currentPage + 1})}"
+                    >Next →</a
+                >
+                <span class="page-link-btn is-disabled" th:unless="${currentPage < totalPages}" aria-disabled="true"
+                    >Next →</span
+                >
+            </nav>
             <div th:if="${#lists.isEmpty(tutorials)}" class="empty">
-                <h3>No tutorials found</h3>
-                <p>Try a different search term or browse the full library.</p>
-                <a th:href="@{/tutorials}">View all tutorials</a>
+                <h2>No matching tutorials found</h2>
+                <p>No tutorials matched your current search or filter selection. Reset filters to explore all guides.</p>
+                <a class="action" th:href="@{/tutorials}">Clear Filters</a>
             </div>
         </main>
         <footer th:replace="~{fragments :: footer}"></footer>

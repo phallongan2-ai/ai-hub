@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -59,19 +61,19 @@ class WebFlowTests {
         mvc.perform(get("/tutorials").param("search", "Flow").param("category", "Video AI"))
                 .andExpect(status().isOk()).andExpect(view().name("tutorials"))
                 .andExpect(model().attribute("search", "Flow")).andExpect(model().attribute("category", "Video AI"));
-        verify(tutorials).search("Flow", "Video AI");
+        verify(tutorials).findPage("Flow", "Video AI", "", "newest", 1, TutorialService.DEFAULT_PAGE_SIZE);
         mvc.perform(get("/deals").param("search", "demo").param("category", "Voice"))
                 .andExpect(status().isOk()).andExpect(view().name("deals"))
                 .andExpect(model().attribute("category", "Voice"))
                 .andExpect(model().attribute("pricing", ""))
                 .andExpect(model().attributeExists("pricingFilters"));
-        verify(deals).search("demo", "Voice", "");
+        verify(deals).findPage("demo", "Voice", "", "recommended", 1, AiDealService.DEFAULT_PAGE_SIZE);
 
         mvc.perform(get("/deals").param("search", "Flow").param("category", "Video AI").param("pricing", "student-offers"))
                 .andExpect(status().isOk()).andExpect(view().name("deals"))
                 .andExpect(model().attribute("category", "Video"))
                 .andExpect(model().attribute("pricing", "student-offers"));
-        verify(deals).search("Flow", "Video", "student-offers");
+        verify(deals).findPage("Flow", "Video", "student-offers", "recommended", 1, AiDealService.DEFAULT_PAGE_SIZE);
     }
 
     @Test
@@ -247,7 +249,8 @@ class WebFlowTests {
         featured.setStepsContent("Step 1");
         featured.setFeatured(true);
         featured.setCreatedAt(LocalDateTime.now());
-        when(tutorials.search("", "")).thenReturn(List.of(featured));
+        when(tutorials.findPage("", "", "", "newest", 1, TutorialService.DEFAULT_PAGE_SIZE))
+                .thenReturn(new PageImpl<>(List.of(featured), PageRequest.of(0, TutorialService.DEFAULT_PAGE_SIZE), 1));
         when(tutorials.get(42L)).thenReturn(featured);
         when(tutorials.toggleFeatured(42L)).thenReturn(false);
 

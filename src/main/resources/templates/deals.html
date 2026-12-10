@@ -107,7 +107,7 @@
                         <a
                             th:each="entry : ${pricingFilters}"
                             th:text="${entry.value}"
-                            th:href="@{/deals(search=${search},category=${category},pricing=${entry.key})}"
+                            th:href="@{/deals(search=${search},category=${category},pricing=${entry.key},sort=${sort})}"
                             th:classappend="${pricing == entry.key} ? 'selected'"
                         ></a>
                     </div>
@@ -117,20 +117,21 @@
                         <span class="filter-label">Category</span>
                         <div class="pills category-pills" aria-label="Filter by category">
                             <a
-                                th:href="@{/deals(search=${search},pricing=${pricing})}"
+                                th:href="@{/deals(search=${search},pricing=${pricing},sort=${sort})}"
                                 th:classappend="${#strings.isEmpty(category)} ? 'selected'"
                                 >All Categories</a
                             ><a
                                 th:each="entry : ${categories}"
                                 th:text="${entry.value}"
-                                th:href="@{/deals(search=${search},category=${entry.key},pricing=${pricing})}"
+                                th:href="@{/deals(search=${search},category=${entry.key},pricing=${pricing},sort=${sort})}"
                                 th:classappend="${category == entry.key} ? 'selected'"
                             ></a>
                         </div>
                     </div>
                     <form class="searchbox" th:action="@{/deals}" method="get">
                         <input type="hidden" name="category" th:value="${category}" />
-                        <input type="hidden" name="pricing" th:value="${pricing}" /><span
+                        <input type="hidden" name="pricing" th:value="${pricing}" />
+                        <input type="hidden" name="sort" th:value="${sort}" /><span
                             class="search-icon"
                             aria-hidden="true"
                         ></span
@@ -142,17 +143,83 @@
                         /><button type="submit">Search</button>
                     </form>
                 </div>
+                <form class="filter-controls" method="get" th:action="@{/deals}">
+                    <input type="hidden" name="search" th:value="${search}" />
+                    <input type="hidden" name="category" th:value="${category}" />
+                    <input type="hidden" name="pricing" th:value="${pricing}" />
+                    <div class="control-field">
+                        <label for="deal-sort">Sort by</label>
+                        <select
+                            id="deal-sort"
+                            name="sort"
+                            class="form-select form-select-sm"
+                            data-auto-submit
+                        >
+                            <option
+                                th:each="entry : ${sortOptions}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}"
+                                th:selected="${sort == entry.key}"
+                            ></option>
+                        </select>
+                    </div>
+                    <noscript>
+                        <button class="btn-apply-filters" type="submit">Apply</button>
+                    </noscript>
+                    <a
+                        class="btn-clear-filters"
+                        th:if="${hasActiveFilters}"
+                        th:href="@{/deals}"
+                        >Clear Filters</a
+                    >
+                </form>
             </div>
-            <p class="result-count" th:text="|Showing ${#lists.size(deals)} tools|"></p>
-            <div class="card-grid deals-grid">
+            <div class="results-bar">
+                <p
+                    class="result-count"
+                    th:text="${totalDeals == 0 ? 'Showing 0 matching tools' : 'Showing ' + startItem + '–' + endItem + ' of ' + totalDeals + ' tools'}"
+                ></p>
+                <p class="result-page-meta" th:if="${totalPages > 1}" th:text="|Page ${currentPage} of ${totalPages}|"></p>
+            </div>
+            <div class="card-grid deals-grid" th:unless="${#lists.isEmpty(deals)}">
                 <th:block th:each="d : ${deals}"
                     ><article th:replace="~{fragments :: dealCard(${d})}"></article
                 ></th:block>
             </div>
+            <nav class="pagination-bar" th:if="${totalPages > 1}" aria-label="AI Deals pagination">
+                <a
+                    class="page-link-btn"
+                    th:if="${currentPage > 1}"
+                    th:href="@{/deals(search=${search},category=${category},pricing=${pricing},sort=${sort},page=${currentPage - 1})}"
+                    >← Previous</a
+                >
+                <span class="page-link-btn is-disabled" th:unless="${currentPage > 1}" aria-disabled="true"
+                    >← Previous</span
+                >
+                <div class="page-numbers">
+                    <a
+                        class="page-link-btn"
+                        th:each="p : ${#numbers.sequence(1, totalPages)}"
+                        th:text="${p}"
+                        th:href="@{/deals(search=${search},category=${category},pricing=${pricing},sort=${sort},page=${p})}"
+                        th:classappend="${p == currentPage} ? 'is-active'"
+                        th:aria-current="${p == currentPage} ? 'page'"
+                    ></a>
+                </div>
+                <a
+                    class="page-link-btn"
+                    th:if="${currentPage < totalPages}"
+                    th:href="@{/deals(search=${search},category=${category},pricing=${pricing},sort=${sort},page=${currentPage + 1})}"
+                    >Next →</a
+                >
+                <span class="page-link-btn is-disabled" th:unless="${currentPage < totalPages}" aria-disabled="true"
+                    >Next →</span
+                >
+            </nav>
             <div th:if="${#lists.isEmpty(deals)}" class="empty">
-                <h2>No tools found</h2>
-                <p>Try a different search term or clear one of the active filters.</p>
-                <a th:href="@{/deals}">Clear all filters</a>
+                <h2>No matching tools found</h2>
+                <p>Try a different tool name or clear one of the active category or pricing filters.</p>
+                <a class="action" th:href="@{/deals}">Clear Filters</a>
             </div>
             <div
                 id="telegram-qr-modal"
