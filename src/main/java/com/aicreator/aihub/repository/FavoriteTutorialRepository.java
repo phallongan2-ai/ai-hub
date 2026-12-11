@@ -25,6 +25,9 @@ public interface FavoriteTutorialRepository extends JpaRepository<FavoriteTutori
 
     long countByUserId(Long userId);
 
+    @Query("SELECT f.user.id, COUNT(f) FROM FavoriteTutorial f GROUP BY f.user.id")
+    List<Object[]> countGroupedByUserId();
+
     long deleteByUserIdAndTutorialId(Long userId, Long tutorialId);
 
     void deleteByTutorialId(Long tutorialId);

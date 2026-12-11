@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Manage members')}"></head>
+    <body>
+        <header th:replace="~{fragments :: header('admin')}"></header>
+        <main class="shell page-space" id="main">
+            <div th:replace="~{fragments :: adminNav('users')}"></div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <div class="section-head admin-title">
+                <div>
+                    <p class="overline">Community management</p>
+                    <h1>Members<span>.</span></h1>
+                </div>
+                <span class="pill-label" th:text="|Total bookmarks: ${totalFavorites}|">Total bookmarks: 0</span>
+            </div>
+            <div class="deals-filters admin-filters">
+                <div class="deals-toolbar">
+                    <div class="pills" aria-label="Filter members">
+                        <a
+                            th:href="@{/admin/users(search=${search},sort=${sort})}"
+                            th:classappend="${#strings.isEmpty(filter)} ? 'selected'"
+                            >All Members</a
+                        >
+                        <a
+                            th:href="@{/admin/users(search=${search},filter='with-favorites',sort=${sort})}"
+                            th:classappend="${filter == 'with-favorites'} ? 'selected'"
+                            >With Saved Tutorials</a
+                        >
+                    </div>
+                    <form class="searchbox" method="get" th:action="@{/admin/users}">
+                        <input type="hidden" name="filter" th:value="${filter}" />
+                        <input type="hidden" name="sort" th:value="${sort}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            aria-label="Search members by name, username, or email"
+                            name="search"
+                            placeholder="Search name, username, or email…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
+                </div>
+                <form class="filter-controls" method="get" th:action="@{/admin/users}">
+                    <input type="hidden" name="search" th:value="${search}" />
+                    <input type="hidden" name="filter" th:value="${filter}" />
+                    <div class="control-field">
+                        <label for="member-sort">Sort by</label>
+                        <select
+                            id="member-sort"
+                            name="sort"
+                            class="form-select form-select-sm"
+                            data-auto-submit
+                        >
+                            <option
+                                th:each="entry : ${sortOptions}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}"
+                                th:selected="${sort == entry.key}"
+                            ></option>
+                        </select>
+                    </div>
+                    <noscript>
+                        <button class="btn-apply-filters" type="submit">Apply</button>
+                    </noscript>
+                    <a class="btn-clear-filters" th:if="${hasActiveFilters}" th:href="@{/admin/users}">Clear Filters</a>
+                </form>
+            </div>
+            <div class="results-bar">
+                <p
+                    class="result-count"
+                    th:text="|Showing ${#lists.size(members)} of ${totalMembers} members|"
+                ></p>
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(members)}">
+                <table class="table align-middle admin-table">
+                    <thead>
+                        <tr>
+                            <th>Full name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Saved tutorials</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${members}">
+                            <th scope="row" th:text="${m.fullName}"></th>
+                            <td th:text="${m.username}"></td>
+                            <td th:text="${m.email}"></td>
+                            <td><span class="pill-label" th:text="${m.savedCount}">0</span></td>
+                            <td
+                                th:text="${m.createdAt != null ? #temporals.format(m.createdAt,'MMM d, yyyy HH:mm') : '—'}"
+                            ></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(members) and hasActiveFilters}">
+                <h2>No matching members</h2>
+                <p>No member accounts matched your search or filter criteria.</p>
+                <a class="action" th:href="@{/admin/users}">Clear Filters</a>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(members) and !hasActiveFilters}">
+                <h2>No registered members yet</h2>
+                <p>Member accounts created via the registration page will appear here.</p>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

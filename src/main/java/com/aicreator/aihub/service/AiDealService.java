@@ -133,6 +133,14 @@ public class AiDealService {
         return repository.count();
     }
 
+    public long countFreeAccessDeals() {
+        return repository.countFreeAccessDeals();
+    }
+
+    public long countStudentOfferDeals() {
+        return repository.countByHasStudentOfferTrue();
+    }
+
     public List<AiDeal> featured() {
         List<AiDeal> ordered = repository.findFeaturedPrioritizingFree();
         if (ordered.size() <= 3) {

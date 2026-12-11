@@ -1,6 +1,8 @@
 package com.aicreator.aihub.service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -124,5 +126,40 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         user.setPasswordHash(encoder.encode(newPassword));
         return users.saveAndFlush(user);
+    }
+
+    public long countMembers() {
+        return users.count();
+    }
+
+    public List<User> searchMembers(String search) {
+        String normalized = TutorialService.normalizeQuery(search);
+        return users.searchMembers(normalized);
+    }
+
+    public List<User> findRecentMembers() {
+        return users.findTop5ByOrderByCreatedAtDescIdDesc();
+    }
+
+    /**
+     * Read-only projection of a registered member excluding sensitive credential hashes.
+     */
+    public record MemberSummary(
+            Long id,
+            String fullName,
+            String username,
+            String email,
+            LocalDateTime createdAt,
+            long savedCount) {
+        public static MemberSummary from(User user, long savedCount) {
+            return new MemberSummary(
+                    user.getId(),
+                    user.getFullName(),
+                    user.getUsername(),
+                    user.getEmail(),
+                    user.getCreatedAt(),
+                    savedCount
+            );
+        }
     }
 }

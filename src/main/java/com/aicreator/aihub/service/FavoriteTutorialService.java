@@ -1,6 +1,8 @@
 package com.aicreator.aihub.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.aicreator.aihub.model.FavoriteTutorial;
@@ -49,6 +51,24 @@ public class FavoriteTutorialService {
         return users.findByUsernameIgnoreCase(username.strip())
                 .map(user -> favorites.countByUserId(user.getId()))
                 .orElse(0L);
+    }
+
+    public long countAll() {
+        return favorites.count();
+    }
+
+    public Map<Long, Long> countSavedByUserId() {
+        List<Object[]> rows = favorites.countGroupedByUserId();
+        if (rows == null || rows.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Long> counts = new HashMap<>();
+        for (Object[] row : rows) {
+            if (row != null && row.length >= 2 && row[0] instanceof Long userId && row[1] instanceof Number total) {
+                counts.put(userId, total.longValue());
+            }
+        }
+        return Map.copyOf(counts);
     }
 
     public boolean isSaved(String username, long tutorialId) {

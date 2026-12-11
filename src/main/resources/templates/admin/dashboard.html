@@ -7,20 +7,27 @@
             <div th:replace="~{fragments :: adminNav('dashboard')}"></div>
             <div th:replace="~{fragments :: flash}"></div>
             <div class="page-intro">
-                <p class="overline">Content management</p>
+                <p class="overline">Content &amp; member overview</p>
                 <h1>Overview<span>.</span></h1>
             </div>
             <div class="dashboard-grid">
                 <section>
                     <p class="overline">Practice library</p>
-                    <strong th:text="${tutorialCount}"></strong>
+                    <strong th:text="${tutorialCount}">0</strong>
                     <h2>Tutorials</h2>
+                    <p class="admin-stat-meta" th:text="|${featuredTutorialCount} featured pinned|">0 featured pinned</p>
                     <a class="more-link" th:href="@{/admin/tutorials}">Manage tutorials →</a>
                 </section>
                 <section>
                     <p class="overline">Tool guides</p>
-                    <strong th:text="${dealCount}"></strong>
+                    <strong th:text="${dealCount}">0</strong>
                     <h2>AI Deals</h2>
+                    <p
+                        class="admin-stat-meta"
+                        th:text="|${freeDealCount} with free access · ${studentOfferCount} student offers|"
+                    >
+                        0 with free access · 0 student offers
+                    </p>
                     <div class="dashboard-logo-strip" th:if="${toolDeals != null and !#lists.isEmpty(toolDeals)}" aria-label="Managed AI tool logos">
                         <span th:each="d : ${toolDeals}" th:title="${d.toolName}">
                             <span th:replace="~{fragments :: toolLogoSm(${d.toolBadge})}"></span>
@@ -28,7 +35,57 @@
                     </div>
                     <a class="more-link" th:href="@{/admin/deals}">Manage AI Deals →</a>
                 </section>
+                <section>
+                    <p class="overline">Community accounts</p>
+                    <strong th:text="${memberCount}">0</strong>
+                    <h2>Registered Members</h2>
+                    <p class="admin-stat-meta">Active ROLE_USER accounts in MySQL</p>
+                    <a class="more-link" th:href="@{/admin/users}">Manage members →</a>
+                </section>
+                <section>
+                    <p class="overline">Engagement</p>
+                    <strong th:text="${favoriteCount}">0</strong>
+                    <h2>Saved Bookmarks</h2>
+                    <p class="admin-stat-meta">Total member favorite tutorial saves</p>
+                    <a class="more-link" th:href="@{/admin/users(filter='with-favorites')}">View members with saves →</a>
+                </section>
             </div>
+            <section class="admin-recent-card" aria-labelledby="recent-members-title">
+                <div class="section-head">
+                    <div>
+                        <p class="overline">Latest sign-ups</p>
+                        <h2 id="recent-members-title">Recent Members</h2>
+                    </div>
+                    <a class="more-link" th:href="@{/admin/users}">All members →</a>
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(recentMembers)}">
+                    <table class="table align-middle admin-table">
+                        <thead>
+                            <tr>
+                                <th>Full name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Saved tutorials</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${recentMembers}">
+                                <th scope="row" th:text="${m.fullName}"></th>
+                                <td th:text="${m.username}"></td>
+                                <td th:text="${m.email}"></td>
+                                <td><span class="pill-label" th:text="${m.savedCount}">0</span></td>
+                                <td
+                                    th:text="${m.createdAt != null ? #temporals.format(m.createdAt,'MMM d, yyyy HH:mm') : '—'}"
+                                ></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="admin-stat-meta" th:if="${#lists.isEmpty(recentMembers)}">
+                    No registered members yet.
+                </p>
+            </section>
         </main>
         <footer th:replace="~{fragments :: footer}"></footer>
     </body>

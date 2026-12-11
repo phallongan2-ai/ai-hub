@@ -128,6 +128,10 @@ public class TutorialService {
         return repository.count();
     }
 
+    public long countFeatured() {
+        return repository.countByFeaturedTrue();
+    }
+
     public Tutorial get(long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

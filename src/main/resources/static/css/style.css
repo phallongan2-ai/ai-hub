@@ -463,7 +463,11 @@ body.shop-modal-open { overflow: hidden; }
 .dashboard-grid, .login-wrap { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
 .dashboard-grid section { padding: 28px; }
 .dashboard-grid strong { display: block; color: var(--accent-text); font-size: 3.8rem; line-height: 1.25; }
-.dashboard-grid h2 { font-size: 1.45rem; margin-bottom: 16px; }
+.dashboard-grid h2 { font-size: 1.45rem; margin-bottom: 10px; }
+.admin-stat-meta { color: var(--muted); font-size: .88rem; margin: 0 0 14px; }
+.admin-recent-card { margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+.admin-recent-card h2 { font-size: 1.4rem; }
+.admin-filters { margin-bottom: 4px; }
 .login-wrap { max-width: 880px; margin: 7vh auto; gap: 0; border: 1px solid var(--line); overflow: hidden; border-radius: 14px; background: var(--surface); }
 .login-art { background: #ee4824 url("../images/studio.webp") center / cover; }
 .login-form { padding: clamp(23px,4vw,52px); }

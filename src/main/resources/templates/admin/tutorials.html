@@ -13,6 +13,44 @@
                 </div>
                 <a class="action" th:href="@{/admin/tutorials/new}">+ Add tutorial</a>
             </div>
+            <div class="deals-filters admin-filters">
+                <div class="deals-toolbar">
+                    <div class="pills" aria-label="Filter admin tutorials by category">
+                        <a
+                            th:href="@{/admin/tutorials(search=${search})}"
+                            th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                            >All</a
+                        >
+                        <a
+                            th:each="c : ${categories}"
+                            th:href="@{/admin/tutorials(search=${search},category=${c})}"
+                            th:text="${c}"
+                            th:classappend="${category == c} ? 'selected'"
+                        ></a>
+                    </div>
+                    <form class="searchbox" method="get" th:action="@{/admin/tutorials}">
+                        <input type="hidden" name="category" th:value="${category}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            aria-label="Search tutorials"
+                            name="search"
+                            placeholder="Search title, category, or tool…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
+                </div>
+                <div class="filter-controls" th:if="${hasActiveFilters}">
+                    <a class="btn-clear-filters" th:href="@{/admin/tutorials}">Clear Filters</a>
+                </div>
+            </div>
+            <div class="results-bar">
+                <p
+                    class="result-count"
+                    th:text="|Showing ${#lists.size(tutorials)} of ${totalTutorials} tutorials|"
+                ></p>
+            </div>
             <div class="table-responsive" th:unless="${#lists.isEmpty(tutorials)}">
                 <table class="table align-middle admin-table">
                     <thead>
@@ -66,7 +104,12 @@
                     </tbody>
                 </table>
             </div>
-            <div class="empty" th:if="${#lists.isEmpty(tutorials)}">
+            <div class="empty" th:if="${#lists.isEmpty(tutorials) and hasActiveFilters}">
+                <h2>No matching tutorials</h2>
+                <p>Clear filters to view all tutorials.</p>
+                <a class="action" th:href="@{/admin/tutorials}">Clear Filters</a>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(tutorials) and !hasActiveFilters}">
                 <h2>No tutorials yet</h2>
                 <a th:href="@{/admin/tutorials/new}">Create the first tutorial</a>
             </div>

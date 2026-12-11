@@ -17,6 +17,11 @@ public interface AiDealRepository extends JpaRepository<AiDeal, Long> {
 
     long countByLastVerifiedDateIsNotNull();
 
+    long countByHasStudentOfferTrue();
+
+    @Query("select count(d) from AiDeal d where d.freeAccessType is null or d.freeAccessType <> 'PAID_ONLY'")
+    long countFreeAccessDeals();
+
     String FILTER_WHERE = """
             where (:category = '' or d.category = :category)
             and (:search = '' or locate(lower(:search), lower(d.toolName)) > 0)

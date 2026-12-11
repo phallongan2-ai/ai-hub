@@ -15,6 +15,8 @@ public interface TutorialRepository extends JpaRepository<Tutorial, Long> {
 
     Optional<Tutorial> findByTitle(String title);
 
+    long countByFeaturedTrue();
+
     @Query("select t.toolsUsed from Tutorial t")
     List<String> findAllToolsUsed();
 

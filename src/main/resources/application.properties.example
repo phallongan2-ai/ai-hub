@@ -1,0 +1,43 @@
+# ==============================================================================
+# AI Hub — Example Application Configuration
+# ==============================================================================
+# Copy or adapt values using environment variables instead of committing real
+# passwords or secrets. Never hardcode DB_PASSWORD or admin credentials here.
+#
+# Required environment variable:
+#   DB_PASSWORD            Password for the MySQL `aihub_user@localhost` account
+#
+# Optional environment variables:
+#   AIHUB_ADMIN_USERNAME   Initial ROLE_ADMIN username (only when admins is empty)
+#   AIHUB_ADMIN_PASSWORD   Initial ROLE_ADMIN password (12-72 UTF-8 bytes)
+#   AIHUB_SEED_SAMPLES     Set to true once to populate empty content tables
+#   AIHUB_TEST_MYSQL       Set to true to run MySqlCrudTests on `ai_hub_test`
+#   AIHUB_TEST_DB_PASSWORD Password for `aihub_test_user@localhost`
+# ==============================================================================
+
+spring.application.name=ai-hub
+server.port=8080
+
+spring.datasource.url=jdbc:mysql://localhost:3306/ai_hub_db
+spring.datasource.username=aihub_user
+spring.datasource.password=${DB_PASSWORD:CHANGE_ME_DB_PASSWORD}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.open-in-view=false
+
+spring.thymeleaf.cache=false
+
+aihub.seed-samples=${AIHUB_SEED_SAMPLES:false}
+
+spring.web.locale=en
+spring.web.locale-resolver=fixed
+spring.messages.fallback-to-system-locale=false
+
+aihub.shop.name=AI TOOLIFY
+aihub.shop.label=AI TOOLIFY SHOP
+aihub.shop.telegram-username=@AITOOLIFY_BOT
+aihub.shop.telegram-url=https://t.me/AITOOLIFY_BOT
+aihub.shop.qr-image-path=/images/contact/aitoolify-telegram-qr.png

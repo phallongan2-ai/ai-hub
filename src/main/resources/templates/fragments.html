@@ -106,7 +106,8 @@
                 <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Overview</a
                 ><a th:href="@{/admin/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'"
                     >Tutorials</a
-                ><a th:href="@{/admin/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a>
+                ><a th:href="@{/admin/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a
+                ><a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Members</a>
             </nav>
             <form th:action="@{/admin/logout}" method="post">
                 <button class="text-button" type="submit">Sign out</button>

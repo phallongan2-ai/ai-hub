@@ -13,6 +13,55 @@
                 </div>
                 <a class="action" th:href="@{/admin/deals/new}">+ Add AI Deal</a>
             </div>
+            <div class="deals-filters admin-filters">
+                <div class="filter-group">
+                    <span class="filter-label">Pricing &amp; access</span>
+                    <div class="pills pricing-pills" aria-label="Filter admin AI Deals by pricing">
+                        <a
+                            th:each="entry : ${pricingFilters}"
+                            th:text="${entry.value}"
+                            th:href="@{/admin/deals(search=${search},category=${category},pricing=${entry.key})}"
+                            th:classappend="${pricing == entry.key} ? 'selected'"
+                        ></a>
+                    </div>
+                </div>
+                <div class="deals-toolbar">
+                    <div class="pills category-pills" aria-label="Filter admin AI Deals by category">
+                        <a
+                            th:href="@{/admin/deals(search=${search},pricing=${pricing})}"
+                            th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                            >All Categories</a
+                        ><a
+                            th:each="entry : ${categories}"
+                            th:text="${entry.value}"
+                            th:href="@{/admin/deals(search=${search},category=${entry.key},pricing=${pricing})}"
+                            th:classappend="${category == entry.key} ? 'selected'"
+                        ></a>
+                    </div>
+                    <form class="searchbox" th:action="@{/admin/deals}" method="get">
+                        <input type="hidden" name="category" th:value="${category}" />
+                        <input type="hidden" name="pricing" th:value="${pricing}" /><span
+                            class="search-icon"
+                            aria-hidden="true"
+                        ></span
+                        ><input
+                            name="search"
+                            aria-label="Search by tool name"
+                            placeholder="Search by tool name…"
+                            th:value="${search}"
+                        /><button type="submit">Search</button>
+                    </form>
+                </div>
+                <div class="filter-controls" th:if="${hasActiveFilters}">
+                    <a class="btn-clear-filters" th:href="@{/admin/deals}">Clear Filters</a>
+                </div>
+            </div>
+            <div class="results-bar">
+                <p
+                    class="result-count"
+                    th:text="|Showing ${#lists.size(deals)} of ${totalDeals} AI Deals|"
+                ></p>
+            </div>
             <div class="table-responsive" th:unless="${#lists.isEmpty(deals)}">
                 <table class="table align-middle admin-table">
                     <thead>
@@ -73,7 +122,12 @@
                     </tbody>
                 </table>
             </div>
-            <div class="empty" th:if="${#lists.isEmpty(deals)}">
+            <div class="empty" th:if="${#lists.isEmpty(deals) and hasActiveFilters}">
+                <h2>No matching AI Deals</h2>
+                <p>Clear filters to view all AI Deals.</p>
+                <a class="action" th:href="@{/admin/deals}">Clear Filters</a>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(deals) and !hasActiveFilters}">
                 <h2>No AI Deals yet</h2>
                 <a th:href="@{/admin/deals/new}">Create the first AI Deal</a>
             </div>
