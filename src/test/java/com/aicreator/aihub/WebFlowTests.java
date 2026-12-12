@@ -56,6 +56,9 @@ class WebFlowTests {
     void publicPagesForwardBothFiltersAndRenderEmptyResults() throws Exception {
         mvc.perform(get("/").param("search", "Suno").param("category", "Music AI"))
                 .andExpect(status().isOk()).andExpect(view().name("index"))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(model().attribute("search", "Suno")).andExpect(model().attributeExists("featuredDeals"));
         verify(tutorials).search("Suno", "Music AI");
         mvc.perform(get("/tutorials").param("search", "Flow").param("category", "Video AI"))

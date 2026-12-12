@@ -9,18 +9,18 @@ Supervisor: Nguyễn Thị Kim Anh · Contact: `phallongan2@gmail.com`
 
 ## Latest Development Update
 
-- **Date:** December 8, 2026
-- **Snapshot:** Consolidated project snapshot (`chore: consolidate AI Hub project snapshot`) including the Spring Boot MVC application, MySQL 8 integration, AI combination tutorials, verified AI deals, member authentication with **Member Profile Editing & Password Change** (`POST /profile`, `POST /profile/password`, `ProfileAccountTests`), admin CRUD, automated tests, and documentation.
+- **Date:** December 12, 2026
+- **Milestone:** **Security Hardening, Performance Optimization & Documentation Polish** — Added HTTP security headers (`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `HttpOnly`/`SameSite=Lax` session cookies), gzip compression, 7-day static asset caching, disabled verbose SQL logging, and updated project documentation alongside the Dec 9–11 features (Tutorial Bookmarks & `/favorites`, Advanced Search/Filter/Sort/Pagination, and Admin Dashboard statistics + `/admin/users` member directory).
 - **Commit History:** [View commits on `main`](https://github.com/phallongan2-ai/ai-hub/commits/main)
 
 ---
 
 ## Main Website Features
 
-- **AI Combination Tutorials (`/`, `/tutorials/{id}`):** Searchable tutorial library with category filters (`Video AI`, `Music AI`), embedded YouTube/TikTok video previews, step-by-step workflows, tool tags, and one-click prompt copying.
-- **AI Deals & Free Access Directory (`/deals`):** Verified directory of AI tools across `Video AI`, `Music AI`, and `Voice AI` with filters for `Free Forever`, `Free Credits`, `Free Trial`, `Student Offers`, and `Cheapest Plans` (sorted by lowest monthly USD price).
-- **Member Accounts (`/register`, `/login`, `/profile`):** Guest browsing for all public content, member registration (`ROLE_USER`) with validation and BCrypt password hashing, sign-in via username or email, profile editing (full name and email), and secure password change.
-- **Administrator Portal (`/admin`, `/admin/login`):** Role-protected (`ROLE_ADMIN`) dashboard with full CRUD management for tutorials and AI deals, CSRF protection, and input validation.
+- **AI Combination Tutorials (`/`, `/tutorials`, `/tutorials/{id}`):** Searchable tutorial library with category & AI-tool filters, sorting, pagination (`3` per page), embedded YouTube/TikTok video previews, step-by-step workflows, one-click prompt copying, and member bookmarking.
+- **AI Deals & Free Access Directory (`/deals`):** Verified directory of AI tools across `Video AI`, `Music AI`, and `Voice AI` with filters for `Free Forever`, `Free Credits`, `Free Trial`, `Student Offers`, and `Cheapest Plans`, price/name sorting, pagination (`6` per page), and `AI TOOLIFY` Contact Shop.
+- **Member Accounts (`/register`, `/login`, `/profile`, `/favorites`):** Guest browsing for all public content, member registration (`ROLE_USER`) with validation and BCrypt password hashing, sign-in via username or email, profile editing, secure password change, and a dedicated **My Favorites** page.
+- **Administrator Portal (`/admin`, `/admin/login`, `/admin/users`):** Role-protected (`ROLE_ADMIN`) dashboard with live database statistics, read-only **Members** directory, searchable/filterable Tutorials & AI Deals management, full CRUD, CSRF protection, and input validation.
 - **Light / Dark Theme & Responsive UI:** Bootstrap 5 interface with persistent theme switching and mobile-ready navigation.
 
 ---
@@ -100,7 +100,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON ai_hub
 
 ## Environment Variable Configuration
 
-Never hardcode passwords or secrets in `application.properties` or commit them to Git. Configure the following environment variables before running the application:
+Never hardcode passwords or secrets in `application.properties` or commit them to Git. See [src/main/resources/application.properties.example](src/main/resources/application.properties.example) for a safe placeholder template. Configure the following environment variables before running the application:
 
 | Variable | Required | Description |
 | --- | --- | --- |

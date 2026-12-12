@@ -69,6 +69,19 @@ The `users` table supports member registration and sign-in while preserving the 
 
 Accounts created through `/register` receive only `ROLE_USER` and cannot access `/admin/**`.
 
+## favorite_tutorials (member bookmarks)
+
+Stores registered members' saved/bookmarked tutorials with a composite unique constraint preventing duplicates.
+
+| Column | MySQL type | Meaning |
+| --- | --- | --- |
+| `id` | BIGINT PRIMARY KEY AUTO_INCREMENT | Bookmark record ID. |
+| `user_id` | BIGINT NOT NULL, FK → `users(id)` | Owner member ID. |
+| `tutorial_id` | BIGINT NOT NULL, FK → `tutorials(id)` | Bookmarked tutorial ID. |
+| `created_at` | DATETIME(6) NOT NULL | Timestamp when saved (`@PrePersist`). |
+
+Unique constraint `uk_favorite_user_tutorial (user_id, tutorial_id)` prevents duplicate bookmarks at the database level.
+
 ## Inspect the schema and records
 
 Open MySQL Workbench or the CLI with a read-capable account. The following queries read metadata and counts.

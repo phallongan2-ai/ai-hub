@@ -25,8 +25,13 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=false
-spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.open-in-view=false
+
+server.compression.enabled=true
+server.compression.min-response-size=1024
+server.servlet.session.cookie.http-only=true
+server.servlet.session.cookie.same-site=lax
+spring.web.resources.cache.cachecontrol.max-age=7d
 
 spring.thymeleaf.cache=false
 
