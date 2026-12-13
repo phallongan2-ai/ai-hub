@@ -24,18 +24,18 @@ public class HomeController {
     public String home(@RequestParam(defaultValue = "") String search,
                        @RequestParam(defaultValue = "") String category, Model model) {
         List<Tutorial> matched = tutorials.search(search, category);
-        Tutorial featuredTutorial = matched.stream()
+        List<Tutorial> featuredTutorials = matched.stream()
                 .filter(Tutorial::isFeaturedTutorial)
-                .findFirst()
-                .orElse(null);
-        List<Tutorial> gridTutorials = featuredTutorial == null
+                .toList();
+        Tutorial featuredTutorial = featuredTutorials.isEmpty() ? null : featuredTutorials.get(0);
+        List<Tutorial> gridTutorials = featuredTutorials.isEmpty()
                 ? matched
                 : matched.stream()
-                        .filter(t -> t != featuredTutorial
-                                && (featuredTutorial.getId() == null || !featuredTutorial.getId().equals(t.getId())))
+                        .filter(t -> !t.isFeaturedTutorial())
                         .toList();
         model.addAttribute("tutorials", matched);
         model.addAttribute("featuredTutorial", featuredTutorial);
+        model.addAttribute("featuredTutorials", featuredTutorials);
         model.addAttribute("gridTutorials", gridTutorials);
         model.addAttribute("featuredDeals", deals.featured());
         model.addAttribute("categories", Tutorial.CATEGORIES);

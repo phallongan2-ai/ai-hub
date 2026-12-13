@@ -67,10 +67,11 @@ public class SampleDataInitializer implements ApplicationRunner {
     private List<Tutorial> tutorials() {
         return List.of(
                 FeaturedTutorialCatalog.create(),
+                Tutorial02Catalog.create(),
                 tutorial("Make a music video from a chorus", "Video AI", "bUXcEHiaJ6M",
                         "/images/tutorials/music-video-chorus.webp",
                         "ChatGPT, Suno, CapCut",
-                        "Viết hai phương án điệp khúc tiếng Việt về chuyến xe buýt cuối ngày. Mỗi phương án có bốn câu, mỗi câu tối đa tám tiếng. Dùng chi tiết cửa kính đọng mưa. Gợi ý điểm đổi cảnh theo từng câu.",
+                        "Write two chorus options in English about the last bus ride of the day. Each option should have four lines, with at most eight syllables per line. Include the detail of rain condensation on the window glass. Suggest a scene change cue for each line.",
                         "Paste the prompt into ChatGPT. Read both choruses aloud, pick one, and revise any lines that are hard to sing.",
                         "Enter the revised lyrics in Suno and listen to two arrangements. Choose a tempo and mark where each line starts.",
                         "Prepare four clips you filmed and a recording you have permission to use. If your Suno plan allows downloads and your intended use, you can use that recording. You can also sing and record your own lyrics.",

@@ -60,8 +60,9 @@ public class AdminController {
     @InitBinder("tutorial")
     public void bindTutorial(WebDataBinder binder) {
         binder.setAllowedFields(
-                "title", "category", "description", "difficulty", "duration",
-                "thumbnailUrl", "videoEmbedUrl", "toolsUsed", "promptText", "stepsContent", "featured"
+                "title", "category", "description", "difficulty", "duration", "estimatedTime",
+                "thumbnailUrl", "videoEmbedUrl", "audioPreviewUrl", "toolsUsed", "promptText",
+                "stepsContent", "featured", "pinOrder"
         );
     }
 

@@ -1,7 +1,11 @@
 package com.aicreator.aihub.controller;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import com.aicreator.aihub.config.TutorialGuideCatalog;
 import com.aicreator.aihub.model.Tutorial;
 import com.aicreator.aihub.service.MediaLinks;
 import com.aicreator.aihub.service.TutorialService;
@@ -76,11 +80,59 @@ public class TutorialController {
         Tutorial tutorial = tutorials.get(id);
         model.addAttribute("tutorial", tutorial);
         model.addAttribute("steps", tutorial.getStepsContent().lines()
-                .map(String::strip).filter(line -> !line.isEmpty()).toList());
+                .map(String::strip)
+                .filter(line -> !line.isEmpty())
+                .map(line -> line.replaceFirst("^\\d+[.)]\\s+", ""))
+                .toList());
         model.addAttribute("localVideoUrl", tutorial.getSafeLocalVideoUrl());
         model.addAttribute("embedUrl", MediaLinks.embed(tutorial.getVideoEmbedUrl()));
         model.addAttribute("videoLink", MediaLinks.watch(tutorial.getVideoEmbedUrl()));
         model.addAttribute("thumbnailUrl", tutorial.getSafeThumbnailUrl());
+        model.addAttribute("audioPreviewUrl", tutorial.getSafeAudioPreviewUrl());
+        model.addAttribute("guide", TutorialGuideCatalog.forTutorial(tutorial));
+
+        List<Tutorial> library = tutorials.search("", "");
+        if (library == null) {
+            library = List.of();
+        }
+        int currentIndex = -1;
+        for (int i = 0; i < library.size(); i++) {
+            Tutorial candidate = library.get(i);
+            if (candidate.getId() != null && candidate.getId().equals(tutorial.getId())) {
+                currentIndex = i;
+                break;
+            }
+        }
+        Tutorial prevTutorial = currentIndex > 0 ? library.get(currentIndex - 1) : null;
+        Tutorial nextTutorial = (currentIndex >= 0 && currentIndex + 1 < library.size())
+                ? library.get(currentIndex + 1) : null;
+
+        Set<String> targetTools = tutorial.getToolList().stream()
+                .map(s -> s.toLowerCase(java.util.Locale.ROOT))
+                .collect(Collectors.toSet());
+        List<Tutorial> relatedTutorials = library.stream()
+                .filter(candidate -> candidate.getId() != null && !candidate.getId().equals(tutorial.getId()))
+                .sorted(Comparator.<Tutorial>comparingInt(candidate -> {
+                    int score = 0;
+                    if (tutorial.getCategory() != null && candidate.getCategory() != null
+                            && (candidate.getCategory().equals(tutorial.getCategory())
+                            || tutorial.getCategory().contains(candidate.getCategory())
+                            || candidate.getCategory().contains(tutorial.getCategory()))) {
+                        score += 3;
+                    }
+                    for (String tool : candidate.getToolList()) {
+                        if (targetTools.contains(tool.toLowerCase(java.util.Locale.ROOT))) {
+                            score += 1;
+                        }
+                    }
+                    return -score;
+                }))
+                .limit(3)
+                .toList();
+
+        model.addAttribute("prevTutorial", prevTutorial);
+        model.addAttribute("nextTutorial", nextTutorial);
+        model.addAttribute("relatedTutorials", relatedTutorials);
         return "detail";
     }
 }

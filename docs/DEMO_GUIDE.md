@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 0:00–1:00 | Open the homepage, filter by Music AI, search for part of a title, then try an unmatched term. | One GET carries both filters. The repository queries MySQL and Thymeleaf renders the resulting cards. |
 | 1:00–2:00 | Open a tutorial. Show its steps, tools, video, and original source link. Click **Copy prompt** and paste into an editor. | The server validates the video host and path. JavaScript uses the Clipboard API with a fallback. |
-| 2:00–3:00 | Find CapCut in AI Deals and inspect its platform and billing period. Compare it with an **Unverified** price, then filter by Voice. | Prices are in VND. Unknown prices use NULL. Each guide explains free-plan terms and cites a source. |
+| 2:00–3:00 | Find CapCut in AI Deals and inspect its free-access terms and optional paid upgrade. Compare it with a paid-only tool (such as Pika), then filter by Voice. | Prices are in USD ($). Unknown prices use NULL. Each guide explains free-plan terms and cites an official source. |
 | 3:00–5:00 | Visit /admin as a guest. Sign in, create a tutorial called “Demo”, edit its prompt, and find it in the public library. Add a deal with a blank price, then edit the price. Delete both demo records and sign out. | Spring Security protects the routes, BCrypt verifies the password, and POST forms carry CSRF tokens. Cancel the first delete confirmation to demonstrate the safeguard. |
 | 5:00–6:00 | Run the query below in Workbench. Open the corresponding controller, service, repository, and entity in IntelliJ. | Trace the data from Java to SQL and back to HTML. |
 

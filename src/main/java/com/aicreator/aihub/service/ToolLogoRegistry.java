@@ -50,6 +50,7 @@ public final class ToolLogoRegistry {
         register(specs, new LogoSpec("/images/logos/antigravity.png", null, true), "google antigravity", "antigravity");
         register(specs, new LogoSpec("/images/logos/youtube.svg", null, true), "youtube");
         register(specs, new LogoSpec("/images/logos/distrokid.svg", "/images/logos/distrokid-dark.svg", false), "distrokid");
+        register(specs, new LogoSpec("/images/logos/ai-hub.svg", null, false), "ai hub", "aihub");
 
         // Pre-mapped official logos for additional AI tools
         register(specs, new LogoSpec("/images/logos/gemini.png", null, true), "google gemini", "gemini");

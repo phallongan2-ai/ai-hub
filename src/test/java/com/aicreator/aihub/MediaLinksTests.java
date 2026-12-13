@@ -1,6 +1,8 @@
 package com.aicreator.aihub;
 
+import com.aicreator.aihub.config.Tutorial02Catalog;
 import com.aicreator.aihub.service.MediaLinks;
+import com.aicreator.aihub.service.ToolLogoRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -68,5 +70,16 @@ class MediaLinksTests {
                 .isEqualTo("https://example.org/thumb.png");
         assertThat(MediaLinks.thumbnail("/images/tutorials/../secret.png")).isNull();
         assertThat(MediaLinks.thumbnail("javascript:alert(1)")).isNull();
+
+        assertThat(MediaLinks.localAudio("/audio/yue_xia_xiang_si.mp3"))
+                .isEqualTo("/audio/yue_xia_xiang_si.mp3");
+        assertThat(MediaLinks.localAudio("/audio/../secret.mp3")).isNull();
+        assertThat(MediaLinks.localAudio("/audio/song.exe")).isNull();
+
+        assertThat(ToolLogoRegistry.resolveList("ChatGPT, Google Antigravity, Suno AI, Google Flow, YouTube"))
+                .extracting(ToolLogoRegistry.ToolBadge::logoUrl)
+                .contains("/images/logos/chatgpt.png", "/images/logos/antigravity.png",
+                        "/images/logos/suno.png", "/images/logos/google-flow.png", "/images/logos/youtube.svg");
+        assertThat(Tutorial02Catalog.SUNO_STYLE_PROMPT.length()).isLessThan(200);
     }
 }

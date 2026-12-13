@@ -10,9 +10,12 @@
                 <div class="article-header-row">
                     <div class="article-top">
                         <span class="badge-featured" th:if="${tutorial.featuredTutorial}">Featured</span>
+                        <span class="badge-pinned" th:if="${tutorial.featuredTutorial and tutorial.pinOrder != null}" th:text="|Pinned #0${tutorial.pinOrder}|"></span>
+                        <span class="badge-new" th:if="${tutorial.newRelease}">NEW</span>
                         <span class="badge-difficulty" th:if="${!#strings.isEmpty(tutorial.difficulty)}" th:text="${tutorial.difficulty}"></span>
                         <span class="pill-label" th:text="${tutorial.category}"></span>
-                        <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.duration)}" th:text="${tutorial.duration}"></span>
+                        <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.duration)}" th:text="|Video ${tutorial.duration}|"></span>
+                        <span class="pill-label" th:if="${!#strings.isEmpty(tutorial.estimatedTime)}" th:text="|Completion ${tutorial.estimatedTime}|"></span>
                         <time th:text="${#temporals.format(tutorial.createdAt,'MMM d, yyyy')}"></time>
                     </div>
                     <th:block th:if="${tutorial.id != null}">
@@ -24,8 +27,21 @@
                 <h1 th:text="${tutorial.title}"></h1>
                 <p class="article-desc" th:if="${!#strings.isEmpty(tutorial.description)}" th:text="${tutorial.description}"></p>
                 <div class="article-tools-wrap">
-                    <span class="article-tools-label">Tools used</span>
+                    <span class="article-tools-label">Required AI tools</span>
                     <div th:replace="~{fragments :: toolChips(${tutorial.toolBadges})}"></div>
+                </div>
+                <div class="tool-launch-row" th:if="${guide != null}" aria-label="Open AI tools">
+                    <a
+                        class="btn-open-tool"
+                        th:each="toolBtn : ${guide.toolLinks}"
+                        th:href="${toolBtn.url}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span th:text="${toolBtn.name}">Open ChatGPT</span>
+                        <small th:text="${toolBtn.tag}">Lyrics</small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
                 </div>
                 <section class="workflow-section" th:if="${#lists.size(tutorial.toolBadges) >= 2}" aria-label="AI workflow">
                     <span class="article-tools-label">AI Workflow</span>
@@ -65,17 +81,278 @@
                 <p th:if="${localVideoUrl == null and embedUrl == null and videoLink == null}" class="notice">
                     This video is unavailable. You can still follow the steps below.
                 </p>
-                <h2>Steps</h2>
-                <ol class="step-list">
-                    <li th:each="step : ${steps}" th:text="${step}"></li>
-                </ol>
-                <section class="prompt-panel">
-                    <div>
-                        <h2>Sample prompt</h2>
-                        <button type="button" class="copy" data-copy-prompt>Copy prompt</button>
+
+                <!-- Standard Steps + Prompt for tutorials without custom rich guide -->
+                <th:block th:if="${guide == null}">
+                    <h2>Steps</h2>
+                    <ol class="step-list">
+                        <li th:each="step : ${steps}" th:text="${step}"></li>
+                    </ol>
+                    <section class="prompt-panel">
+                        <div>
+                            <h2>Sample prompt</h2>
+                            <button type="button" class="copy" data-copy-prompt>Copy prompt</button>
+                        </div>
+                        <pre id="prompt-text" tabindex="0" th:text="${tutorial.promptText}"></pre>
+                        <p class="copy-status" role="status" aria-live="polite"></p>
+                    </section>
+                </th:block>
+
+                <!-- Rich Interactive Learning Experience (Tutorial #02) -->
+                <th:block th:if="${guide != null}">
+                    <section class="guide-section" th:unless="${#lists.isEmpty(guide.chapters)}" aria-labelledby="chapters-heading">
+                        <p class="overline">Jump to section</p>
+                        <h2 id="chapters-heading">Video Chapters</h2>
+                        <div class="chapters-grid">
+                            <button
+                                type="button"
+                                class="chapter-btn"
+                                th:each="ch : ${guide.chapters}"
+                                data-chapter-seek
+                                th:attr="data-seek-seconds=${ch.seconds}"
+                            >
+                                <span class="chapter-time" th:text="${ch.timestamp}">0:00</span>
+                                <span class="chapter-info">
+                                    <strong th:text="${ch.title}">Chapter</strong>
+                                    <small th:text="${ch.summary}">Summary</small>
+                                </span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section
+                        class="guide-section checklist-card"
+                        data-checklist-container
+                        th:attr="data-tutorial-id=${tutorial.id}"
+                        aria-labelledby="checklist-heading"
+                    >
+                        <div class="checklist-head">
+                            <div>
+                                <p class="overline">Interactive tracker</p>
+                                <h2 id="checklist-heading">Completion Checklist</h2>
+                            </div>
+                            <div class="checklist-meta">
+                                <span class="checklist-count" data-checklist-count>0 of 8 completed</span>
+                                <button type="button" class="btn-reset-checklist" data-checklist-reset>Reset</button>
+                            </div>
+                        </div>
+                        <div class="checklist-progress-track" aria-hidden="true">
+                            <span class="checklist-progress-bar" data-checklist-bar></span>
+                        </div>
+                        <ul class="checklist-list">
+                            <li th:each="item : ${guide.checklistItems}">
+                                <label class="checklist-item-label">
+                                    <input
+                                        type="checkbox"
+                                        class="checklist-checkbox"
+                                        data-checklist-item
+                                        th:attr="data-step-key=${item.key}"
+                                    />
+                                    <span class="checklist-text" th:text="${item.label}"></span>
+                                </label>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="guide-section" aria-labelledby="plans-heading">
+                        <p class="overline">Pricing &amp; accounts</p>
+                        <h2 id="plans-heading">Free vs. Paid Features (Verified Plans)</h2>
+                        <div class="plan-cards-grid">
+                            <article class="plan-info-card" th:each="plan : ${guide.verifiedPlans}">
+                                <div class="plan-card-head">
+                                    <h3 th:text="${plan.toolName}">Tool</h3>
+                                    <a th:href="${plan.officialUrl}" target="_blank" rel="noopener noreferrer">Official site ↗</a>
+                                </div>
+                                <div class="plan-tier">
+                                    <span class="deal-badge badge-free">Free</span>
+                                    <p th:text="${plan.freeTier}"></p>
+                                </div>
+                                <div class="plan-tier">
+                                    <span class="deal-badge badge-paid">Paid / Included</span>
+                                    <p th:text="${plan.paidTier}"></p>
+                                </div>
+                                <p class="plan-note" th:text="${plan.highlights}"></p>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="guide-section" aria-labelledby="workflow-steps-heading">
+                        <p class="overline" th:text="|${#lists.size(guide.workflowSteps)}-step practice guide|">9-step practice guide</p>
+                        <h2 id="workflow-steps-heading">Step-by-Step Workflow</h2>
+                        <ol class="rich-step-list">
+                            <li class="rich-step-item" th:each="ws : ${guide.workflowSteps}">
+                                <div class="rich-step-num" th:text="|Step ${ws.stepNumber}|">Step 1</div>
+                                <div class="rich-step-body">
+                                    <div class="rich-step-head">
+                                        <h3 th:text="${ws.title}">Step Title</h3>
+                                        <span class="pill-label" th:text="${ws.tool}">Tool</span>
+                                    </div>
+                                    <p th:text="${ws.description}"></p>
+                                    <p class="rich-step-tip" th:text="${ws.tip}"></p>
+                                </div>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <section class="guide-section" aria-labelledby="prompts-heading">
+                        <p class="overline">Reusable instructions</p>
+                        <h2 id="prompts-heading">Expandable Prompt Library</h2>
+                        <div class="prompt-accordions">
+                            <details
+                                class="prompt-accordion"
+                                th:each="ps, psStat : ${guide.promptSections}"
+                                th:open="${ps.defaultOpen}"
+                            >
+                                <summary class="prompt-accordion-summary">
+                                    <span class="prompt-accordion-title" th:text="${ps.title}">Prompt</span>
+                                    <span class="prompt-accordion-badges">
+                                        <span class="pill-label" th:text="${ps.tool}">Tool</span>
+                                        <span class="badge-difficulty" th:text="${ps.badgeText}">Primary</span>
+                                    </span>
+                                </summary>
+                                <div class="prompt-panel prompt-accordion-body">
+                                    <div>
+                                        <span class="prompt-panel-label" th:text="|${ps.tool} Prompt|">Prompt</span>
+                                        <button
+                                            type="button"
+                                            class="copy"
+                                            th:if="${psStat.first}"
+                                            data-copy-prompt
+                                        >
+                                            Copy Prompt
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="copy"
+                                            th:unless="${psStat.first}"
+                                            data-copy-btn
+                                            th:attr="data-copy-target=${ps.id},data-copy-label='Prompt copied.'"
+                                        >
+                                            Copy Prompt
+                                        </button>
+                                    </div>
+                                    <pre
+                                        th:id="${psStat.first ? 'prompt-text' : ps.id}"
+                                        tabindex="0"
+                                        th:text="${ps.promptBody}"
+                                    ></pre>
+                                    <p
+                                        class="copy-status"
+                                        th:attr="data-copy-status-for=${psStat.first ? 'prompt-text' : ps.id}"
+                                        role="status"
+                                        aria-live="polite"
+                                    ></p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="guide-section music-preview-card" aria-labelledby="music-preview-heading">
+                        <div class="music-preview-head">
+                            <div>
+                                <p class="overline">Final result showcase</p>
+                                <h2 id="music-preview-heading">
+                                    <span lang="zh-Hans" th:text="${guide.songTitle}">月下相思</span>
+                                    <span> — </span>
+                                    <span th:text="${guide.songEnglishTitle}">Longing Under the Moon</span>
+                                </h2>
+                                <p class="music-preview-meta" th:text="${guide.songMetadata}"></p>
+                            </div>
+                            <div class="music-preview-actions">
+                                <button
+                                    type="button"
+                                    class="action btn-watch-tutorial btn-watch-sm"
+                                    data-copy-lyrics
+                                    data-copy-target="lyrics-copy-source"
+                                >
+                                    Copy Lyrics
+                                </button>
+                                <a
+                                    class="btn-official-link btn-suno-link"
+                                    th:href="${guide.sunoSongUrl}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Open on Suno ↗
+                                </a>
+                            </div>
+                        </div>
+                        <p class="lyrics-copy-status" data-lyrics-status role="status" aria-live="polite"></p>
+                        <div class="audio-player-box" th:if="${audioPreviewUrl != null}">
+                            <audio controls preload="metadata" class="audio-preview-player" th:aria-label="|Audio preview · ${guide.songTitle}|">
+                                <source th:src="${audioPreviewUrl}" type="audio/mpeg" />
+                                Your browser does not support HTML5 audio playback.
+                            </audio>
+                        </div>
+                        <pre id="lyrics-copy-source" class="visually-hidden" th:text="${guide.fullLyricsCopyText}"></pre>
+                        <div class="lyrics-stanzas-grid">
+                            <article class="lyrics-stanza-card" th:each="stanza : ${guide.lyricsStanzas}">
+                                <h3 th:text="${stanza.label}">Verse 1</h3>
+                                <ul class="lyric-lines-list">
+                                    <li class="lyric-line-row" th:each="line : ${stanza.lines}">
+                                        <p class="lyric-zh" lang="zh-Hans" th:text="${line.zh}"></p>
+                                        <p class="lyric-py" th:text="${line.pinyin}"></p>
+                                        <p class="lyric-en" th:text="${line.en}"></p>
+                                    </li>
+                                </ul>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="guide-section" aria-labelledby="mistakes-heading">
+                        <p class="overline">Troubleshooting</p>
+                        <h2 id="mistakes-heading">Common Mistakes &amp; Solutions</h2>
+                        <div class="mistakes-grid">
+                            <article class="mistake-card" th:each="item : ${guide.commonMistakes}">
+                                <h3>Mistake</h3>
+                                <p class="mistake-text" th:text="${item.mistake}"></p>
+                                <h4>Solution</h4>
+                                <p class="solution-text" th:text="${item.solution}"></p>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="guide-section" aria-labelledby="faq-heading">
+                        <p class="overline">Questions &amp; answers</p>
+                        <h2 id="faq-heading">Frequently Asked Questions</h2>
+                        <div class="faq-list">
+                            <details class="faq-item" th:each="faq : ${guide.faqs}">
+                                <summary th:text="${faq.question}">Question</summary>
+                                <p th:text="${faq.answer}">Answer</p>
+                            </details>
+                        </div>
+                    </section>
+                </th:block>
+
+                <nav class="tutorial-pager" th:if="${prevTutorial != null or nextTutorial != null}" aria-label="Previous and Next tutorial">
+                    <a class="pager-card pager-prev" th:if="${prevTutorial != null}" th:href="@{/tutorials/{id}(id=${prevTutorial.id})}">
+                        <small>← Previous Tutorial</small>
+                        <strong th:text="${prevTutorial.title}">Previous</strong>
+                    </a>
+                    <span class="pager-spacer" th:if="${prevTutorial == null}"></span>
+                    <a class="pager-card pager-next" th:if="${nextTutorial != null}" th:href="@{/tutorials/{id}(id=${nextTutorial.id})}">
+                        <small>Next Tutorial →</small>
+                        <strong th:text="${nextTutorial.title}">Next</strong>
+                    </a>
+                </nav>
+
+                <section class="related-tutorials-section" th:unless="${#lists.isEmpty(relatedTutorials)}" aria-labelledby="related-heading">
+                    <p class="overline">Continue learning</p>
+                    <h2 id="related-heading">Related Tutorials</h2>
+                    <div class="related-grid">
+                        <a
+                            class="related-card"
+                            th:each="rel : ${relatedTutorials}"
+                            th:href="@{/tutorials/{id}(id=${rel.id})}"
+                        >
+                            <div class="related-card-top">
+                                <span class="pill-label" th:text="${rel.category}">Category</span>
+                                <span class="badge-new" th:if="${rel.newRelease}">NEW</span>
+                            </div>
+                            <h3 th:text="${rel.title}">Related tutorial</h3>
+                            <p class="related-tools" th:text="${rel.toolsUsed}">Tools</p>
+                        </a>
                     </div>
-                    <pre id="prompt-text" tabindex="0" th:text="${tutorial.promptText}"></pre>
-                    <p class="copy-status" role="status" aria-live="polite"></p>
                 </section>
             </article>
         </main>

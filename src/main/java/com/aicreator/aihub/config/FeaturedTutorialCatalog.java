@@ -23,14 +23,15 @@ public final class FeaturedTutorialCatalog {
         tutorial.setVideoEmbedUrl("/videos/AI_Combo_Music_Video_Beginners_Guide.mp4");
         tutorial.setToolsUsed("ChatGPT, Google Antigravity, Google Flow, YouTube, DistroKid");
         tutorial.setFeatured(true);
+        tutorial.setPinOrder(1);
         tutorial.setPinnedAt(LocalDateTime.now());
         tutorial.setStepsContent(String.join("\n",
-                "1. Create your prompt using ChatGPT.",
-                "2. Copy and paste the prompt into Antigravity.",
-                "3. Use Antigravity to control Google Flow.",
-                "4. Generate cinematic video clips.",
-                "5. Assemble the final music video.",
-                "6. Prepare the video for YouTube or the original audio for music distribution."));
+                "Create your prompt using ChatGPT.",
+                "Copy and paste the prompt into Antigravity.",
+                "Use Antigravity to control Google Flow.",
+                "Generate cinematic video clips.",
+                "Assemble the final music video.",
+                "Prepare the video for YouTube or the original audio for music distribution."));
         tutorial.setPromptText("""
                 Create an original, breathtaking cinematic music video set in an ancient Chinese fantasy world, inspired by the timeless beauty of Xianxia and Wuxia mythology.
 

@@ -61,45 +61,53 @@
                         <a class="more-link" th:href="@{/tutorials}">All tutorials <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
-                <article class="featured-tutorial" th:if="${featuredTutorial != null}" aria-label="Featured tutorial">
-                    <div
-                        class="featured-media"
-                        th:with="cover=${#strings.containsIgnoreCase(featuredTutorial.toolsUsed,'Moises') ? 'studio' : (featuredTutorial.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(featuredTutorial.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                <div class="featured-stack" th:unless="${#lists.isEmpty(featuredTutorials)}">
+                    <article
+                        class="featured-tutorial"
+                        th:each="ft, ftStat : ${featuredTutorials}"
+                        th:aria-label="|Pinned #0${ftStat.count}: ${ft.title}|"
                     >
-                        <a th:href="@{/tutorials/{id}(id=${featuredTutorial.id})}" class="featured-media-link" tabindex="-1" aria-hidden="true">
-                            <img
-                                th:src="${featuredTutorial.safeThumbnailUrl != null ? featuredTutorial.safeThumbnailUrl : '/images/' + cover + '.webp'}"
-                                th:alt="|${featuredTutorial.title} thumbnail|"
-                                loading="eager"
-                            />
-                        </a>
-                        <span class="video-duration-pill" th:if="${!#strings.isEmpty(featuredTutorial.duration)}" th:text="${featuredTutorial.duration}"></span>
-                    </div>
-                    <div class="featured-body">
-                        <div class="tutorial-badges">
-                            <span class="badge-featured">Featured</span>
-                            <span class="badge-difficulty" th:if="${!#strings.isEmpty(featuredTutorial.difficulty)}" th:text="${featuredTutorial.difficulty}">Beginner</span>
-                            <span class="pill-label" th:text="${featuredTutorial.category}">Music AI / Video AI</span>
+                        <div
+                            class="featured-media"
+                            th:with="cover=${#strings.containsIgnoreCase(ft.toolsUsed,'Moises') ? 'studio' : (ft.category == 'Music AI' ? 'keys' : (#strings.containsIgnoreCase(ft.toolsUsed,'Suno') ? 'studio' : 'camera'))}"
+                        >
+                            <a th:href="@{/tutorials/{id}(id=${ft.id})}" class="featured-media-link" tabindex="-1" aria-hidden="true">
+                                <img
+                                    th:src="${ft.safeThumbnailUrl != null ? ft.safeThumbnailUrl : '/images/' + cover + '.webp'}"
+                                    th:alt="|${ft.title} thumbnail|"
+                                    loading="eager"
+                                />
+                            </a>
+                            <span class="video-duration-pill" th:if="${!#strings.isEmpty(ft.duration)}" th:text="${ft.duration}"></span>
                         </div>
-                        <p class="card-date" th:text="${#temporals.format(featuredTutorial.createdAt,'MMM d, yyyy')}"></p>
-                        <h3 th:text="${featuredTutorial.title}"></h3>
-                        <p class="featured-desc" th:if="${!#strings.isEmpty(featuredTutorial.description)}" th:text="${featuredTutorial.description}"></p>
-                        <div class="featured-tools-wrap">
-                            <b>Tools used</b>
-                            <div th:replace="~{fragments :: toolChips(${featuredTutorial.toolBadges})}"></div>
+                        <div class="featured-body">
+                            <div class="tutorial-badges">
+                                <span class="badge-featured">Featured</span>
+                                <span class="badge-pinned" th:text="|Pinned #0${ft.pinOrder != null ? ft.pinOrder : ftStat.count}|">Pinned #01</span>
+                                <span class="badge-new" th:if="${ft.newRelease}">NEW</span>
+                                <span class="badge-difficulty" th:if="${!#strings.isEmpty(ft.difficulty)}" th:text="${ft.difficulty}">Beginner</span>
+                                <span class="pill-label" th:text="${ft.category}">Music AI / Video AI</span>
+                            </div>
+                            <p class="card-date" th:text="${#temporals.format(ft.createdAt,'MMM d, yyyy')}"></p>
+                            <h3><a class="featured-title-link" th:href="@{/tutorials/{id}(id=${ft.id})}" th:text="${ft.title}"></a></h3>
+                            <p class="featured-desc" th:if="${!#strings.isEmpty(ft.description)}" th:text="${ft.description}"></p>
+                            <div class="featured-tools-wrap">
+                                <b>Tools used</b>
+                                <div th:replace="~{fragments :: toolChips(${ft.toolBadges})}"></div>
+                            </div>
+                            <div class="featured-actions">
+                                <a class="action btn-watch-tutorial" th:href="@{/tutorials/{id}(id=${ft.id})}"
+                                    >Watch Tutorial <span aria-hidden="true">→</span></a
+                                >
+                                <th:block th:if="${ft.id != null}">
+                                    <th:block
+                                        th:replace="~{fragments :: bookmarkButton(${ft.id}, ${ft.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(ft.id) : false}, '/#tutorials', 'detail')}"
+                                    ></th:block>
+                                </th:block>
+                            </div>
                         </div>
-                        <div class="featured-actions">
-                            <a class="action btn-watch-tutorial" th:href="@{/tutorials/{id}(id=${featuredTutorial.id})}"
-                                >Watch Tutorial <span aria-hidden="true">→</span></a
-                            >
-                            <th:block th:if="${featuredTutorial.id != null}">
-                                <th:block
-                                    th:replace="~{fragments :: bookmarkButton(${featuredTutorial.id}, ${featuredTutorial.title}, ${savedTutorialIds != null ? savedTutorialIds.contains(featuredTutorial.id) : false}, '/#tutorials', 'detail')}"
-                                ></th:block>
-                            </th:block>
-                        </div>
-                    </div>
-                </article>
+                    </article>
+                </div>
                 <div class="card-grid" th:unless="${#lists.isEmpty(gridTutorials)}">
                     <article
                         class="tutorial-card tutorial-card-page"
@@ -132,8 +140,9 @@
                             ></span>
                         </div>
                         <div class="card-body">
-                            <div class="tutorial-badges" th:if="${t.featuredTutorial or !#strings.isEmpty(t.difficulty)}">
+                            <div class="tutorial-badges" th:if="${t.featuredTutorial or t.newRelease or !#strings.isEmpty(t.difficulty)}">
                                 <span class="badge-featured" th:if="${t.featuredTutorial}">Featured</span>
+                                <span class="badge-new" th:if="${t.newRelease}">NEW</span>
                                 <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
                             </div>
                             <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>

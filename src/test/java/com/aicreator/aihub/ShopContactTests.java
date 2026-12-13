@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -44,6 +45,7 @@ class ShopContactTests {
         assertThat(valid.telegramUsername()).isEqualTo("@AITOOLIFY_BOT");
         assertThat(valid.safeTelegramUrl()).isEqualTo("https://t.me/AITOOLIFY_BOT");
         assertThat(valid.qrImagePath()).isEqualTo("/images/contact/aitoolify-telegram-qr.png");
+        assertThat(valid.qrImageAvailable()).isTrue();
 
         ShopContactConfig unsafe = ShopContactConfig.of(
                 " ", " ", " ", "javascript:alert(1)", "/images/contact/../secret.png");
@@ -78,6 +80,8 @@ class ShopContactTests {
                 .andExpect(content().string(containsString("Contact via Telegram")))
                 .andExpect(content().string(containsString("Scan QR Code")))
                 .andExpect(content().string(containsString("id=\"telegram-qr-modal\"")))
+                .andExpect(content().string(containsString("/images/contact/aitoolify-telegram-qr.png")))
+                .andExpect(content().string(not(containsString("Original Telegram QR image unavailable"))))
                 .andExpect(content().string(containsString("Scan this QR code using Telegram to contact our shop.")))
                 .andExpect(content().string(containsString("Copy Username")));
     }

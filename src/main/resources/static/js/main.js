@@ -273,3 +273,123 @@ document.querySelectorAll("[data-bookmark-form]").forEach(form => {
         }
     });
 });
+
+document.querySelectorAll("[data-copy-btn]").forEach(button => {
+    button.addEventListener("click", async () => {
+        const targetId = button.dataset.copyTarget;
+        const source = targetId ? document.getElementById(targetId) : null;
+        if (!source) return;
+        const status = document.querySelector(`[data-copy-status-for="${targetId}"]`);
+        const copied = await copyPlainText(source.textContent);
+        const label = button.dataset.copyLabel || "Copied.";
+        if (status) {
+            status.textContent = copied ? label : "Select the text and use your device’s Copy command.";
+        }
+    });
+});
+
+const copyLyricsButton = document.querySelector("[data-copy-lyrics]");
+if (copyLyricsButton) {
+    copyLyricsButton.addEventListener("click", async () => {
+        const targetId = copyLyricsButton.dataset.copyTarget || "lyrics-copy-source";
+        const source = document.getElementById(targetId);
+        const status = document.querySelector("[data-lyrics-status]");
+        if (!source) return;
+        const copied = await copyPlainText(source.textContent);
+        if (status) {
+            status.textContent = copied
+                ? "Chinese lyrics, Pinyin, and English translation copied."
+                : "Select the lyrics text and copy manually.";
+        }
+    });
+}
+
+document.querySelectorAll("[data-checklist-container]").forEach(container => {
+    const tutorialId = container.dataset.tutorialId || "tutorial";
+    const storageKey = `aihub:tutorial-checklist:${tutorialId}`;
+    const checkboxes = Array.from(container.querySelectorAll("[data-checklist-item]"));
+    const countLabel = container.querySelector("[data-checklist-count]");
+    const progressBar = container.querySelector("[data-checklist-bar]");
+    const resetButton = container.querySelector("[data-checklist-reset]");
+
+    function readState() {
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function writeState(state) {
+        try {
+            window.localStorage.setItem(storageKey, JSON.stringify(state));
+        } catch {
+            // Ignore quota or storage restriction errors cleanly.
+        }
+    }
+
+    function refreshProgress() {
+        const total = checkboxes.length;
+        const completed = checkboxes.filter(cb => cb.checked).length;
+        if (countLabel) {
+            countLabel.textContent = `${completed} of ${total} completed`;
+        }
+        if (progressBar) {
+            const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+            progressBar.style.width = `${pct}%`;
+        }
+        checkboxes.forEach(cb => {
+            const row = cb.closest(".checklist-item-label");
+            if (row) row.classList.toggle("is-checked", cb.checked);
+        });
+    }
+
+    const initialState = readState();
+    checkboxes.forEach(cb => {
+        const key = cb.dataset.stepKey;
+        if (key && initialState[key] === true) {
+            cb.checked = true;
+        }
+        cb.addEventListener("change", () => {
+            const nextState = readState();
+            if (key) {
+                if (cb.checked) {
+                    nextState[key] = true;
+                } else {
+                    delete nextState[key];
+                }
+                writeState(nextState);
+            }
+            refreshProgress();
+        });
+    });
+
+    if (resetButton) {
+        resetButton.addEventListener("click", () => {
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+            });
+            try {
+                window.localStorage.removeItem(storageKey);
+            } catch {
+                // Ignore storage restriction.
+            }
+            refreshProgress();
+        });
+    }
+
+    refreshProgress();
+});
+
+document.querySelectorAll("[data-chapter-seek]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const video = document.querySelector("video.local-video-player");
+        const seconds = Number(btn.dataset.seekSeconds || 0);
+        if (!video || Number.isNaN(seconds)) return;
+        video.currentTime = seconds;
+        video.play().catch(() => {});
+        video.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+});

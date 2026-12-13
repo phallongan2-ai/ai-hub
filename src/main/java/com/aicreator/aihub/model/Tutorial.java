@@ -77,8 +77,22 @@ public class Tutorial {
     @Column(name = "featured")
     private Boolean featured = Boolean.FALSE;
 
+    @Column(name = "pin_order")
+    private Integer pinOrder;
+
     @Column(name = "pinned_at")
     private LocalDateTime pinnedAt;
+
+    @Column(name = "published_at")
+    private LocalDateTime publishedAt;
+
+    @Size(max = 64, message = "Use at most 64 characters for the estimated completion time.")
+    @Column(name = "estimated_time", length = 64)
+    private String estimatedTime;
+
+    @Size(max = 512, message = "Use at most 512 characters for the audio preview URL.")
+    @Column(name = "audio_preview_url", length = 512)
+    private String audioPreviewUrl;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -200,12 +214,58 @@ public class Tutorial {
         this.pinnedAt = pinnedAt;
     }
 
+    public Integer getPinOrder() {
+        return pinOrder;
+    }
+
+    public void setPinOrder(Integer pinOrder) {
+        this.pinOrder = pinOrder;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public String getEstimatedTime() {
+        return estimatedTime;
+    }
+
+    public void setEstimatedTime(String estimatedTime) {
+        this.estimatedTime = estimatedTime;
+    }
+
+    public String getAudioPreviewUrl() {
+        return audioPreviewUrl;
+    }
+
+    public void setAudioPreviewUrl(String audioPreviewUrl) {
+        this.audioPreviewUrl = audioPreviewUrl;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    @Transient
+    public boolean isNewRelease() {
+        if (publishedAt == null) {
+            return false;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        return !now.isBefore(publishedAt) && !now.isAfter(publishedAt.plusDays(14));
+    }
+
+    @Transient
+    public String getSafeAudioPreviewUrl() {
+        return MediaLinks.localAudio(audioPreviewUrl);
     }
 
     @Transient

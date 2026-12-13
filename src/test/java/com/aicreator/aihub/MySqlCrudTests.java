@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "AIHUB_TEST_MYSQL", matches = "(?i)true")
 @SpringBootTest(properties = {"spring.jpa.hibernate.ddl-auto=update", "spring.jpa.show-sql=false",
         "aihub.admin-bootstrap=false", "aihub.seed-samples=false", "aihub.deal-backfill=false",
-        "aihub.featured-backfill=false"})
+        "aihub.featured-backfill=false", "aihub.tutorial02-backfill=false"})
 @AutoConfigureMockMvc
 @Transactional
 class MySqlCrudTests {
@@ -408,6 +408,52 @@ class MySqlCrudTests {
         flushAndReload();
         assertThat(tutorials.findById(pinned.getId()).orElseThrow().isFeaturedTutorial()).isTrue();
         assertThat(tutorials.search("QA ", "").getFirst().getTitle()).isEqualTo(featuredTitle);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void dualPinnedOrderAndFourteenDayNewBadgePersistInMySql() throws Exception {
+        String firstTitle = "QA Pin 1 " + UUID.randomUUID();
+        String secondTitle = "QA Pin 2 " + UUID.randomUUID();
+        mvc.perform(post("/admin/tutorials/new").with(csrf())
+                        .param("title", firstTitle)
+                        .param("category", "Music AI / Video AI")
+                        .param("videoEmbedUrl", "/videos/AI_Combo_Music_Video_Beginners_Guide.mp4")
+                        .param("toolsUsed", "ChatGPT, Google Flow")
+                        .param("stepsContent", "Step 1")
+                        .param("promptText", "Prompt 1")
+                        .param("featured", "true")
+                        .param("pinOrder", "1"))
+                .andExpect(redirectedUrl("/admin/tutorials"));
+        mvc.perform(post("/admin/tutorials/new").with(csrf())
+                        .param("title", secondTitle)
+                        .param("category", "Music AI / Video AI")
+                        .param("videoEmbedUrl", "/videos/Using_AI_Combo_to_Create_Chinese_Music_for_Beginners.mp4")
+                        .param("audioPreviewUrl", "/audio/yue_xia_xiang_si.mp3")
+                        .param("estimatedTime", "25–35 minutes")
+                        .param("toolsUsed", "ChatGPT, Google Antigravity, Suno AI, YouTube, AI Hub")
+                        .param("stepsContent", "Step 1")
+                        .param("promptText", "Prompt 2")
+                        .param("featured", "true")
+                        .param("pinOrder", "2"))
+                .andExpect(redirectedUrl("/admin/tutorials"));
+        flushAndReload();
+
+        Tutorial second = tutorials.findByTitle(secondTitle).orElseThrow();
+        second.setPublishedAt(java.time.LocalDateTime.now().minusDays(3));
+        tutorials.save(second);
+        flushAndReload();
+
+        List<Tutorial> ordered = tutorials.search("QA Pin ", "");
+        assertThat(ordered).extracting(Tutorial::getTitle).containsExactly(firstTitle, secondTitle);
+        Tutorial reloadedSecond = tutorials.findByTitle(secondTitle).orElseThrow();
+        assertThat(reloadedSecond.isNewRelease()).isTrue();
+        assertThat(reloadedSecond.getSafeAudioPreviewUrl()).isEqualTo("/audio/yue_xia_xiang_si.mp3");
+
+        reloadedSecond.setPublishedAt(java.time.LocalDateTime.now().minusDays(15));
+        tutorials.save(reloadedSecond);
+        flushAndReload();
+        assertThat(tutorials.findByTitle(secondTitle).orElseThrow().isNewRelease()).isFalse();
     }
 
     private void flushAndReload() {

@@ -29,6 +29,7 @@ public interface TutorialRepository extends JpaRepository<Tutorial, Long> {
                  or locate(lower(:search), lower(t.category)) > 0
                  or (t.description is not null and locate(lower(:search), lower(t.description)) > 0))
             order by case when t.featured = true then 0 else 1 end asc,
+                     coalesce(t.pinOrder, 999999) asc,
                      t.pinnedAt desc,
                      t.createdAt desc,
                      t.id desc
@@ -49,6 +50,7 @@ public interface TutorialRepository extends JpaRepository<Tutorial, Long> {
     @Query(
             value = "select t from Tutorial t " + FILTER_WHERE + """
                     order by case when t.featured = true then 0 else 1 end asc,
+                             coalesce(t.pinOrder, 999999) asc,
                              t.pinnedAt desc,
                              t.createdAt desc,
                              t.id desc

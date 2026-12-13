@@ -281,4 +281,77 @@ class WebFlowTests {
                 .andExpect(flash().attributeExists("success"));
         verify(tutorials).toggleFeatured(42L);
     }
+
+    @Test
+    void homePinsBothTutorialsInOrderAndTutorial02RendersRichGuide() throws Exception {
+        Tutorial first = com.aicreator.aihub.config.FeaturedTutorialCatalog.create();
+        Tutorial second = com.aicreator.aihub.config.Tutorial02Catalog.create();
+        org.springframework.test.util.ReflectionTestUtils.setField(first, "id", 8L);
+        org.springframework.test.util.ReflectionTestUtils.setField(second, "id", 9L);
+        first.setCreatedAt(LocalDateTime.now().minusDays(6));
+        second.setCreatedAt(LocalDateTime.now());
+
+        when(tutorials.search("", "")).thenReturn(List.of(first, second));
+        when(tutorials.get(9L)).thenReturn(second);
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("index"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Pinned #01")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Pinned #02")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Using AI Combo to Create Chinese Music for Beginners")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(">NEW<")));
+
+        mvc.perform(get("/tutorials/9"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("detail"))
+                .andExpect(model().attribute("audioPreviewUrl", "/audio/yue_xia_xiang_si.mp3"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Video Chapters")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("https://antigravity.google.com/remote")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Open Google Flow")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Completion Checklist")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Generate Chinese lyrics &amp; style prompt in ChatGPT")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Copy Lyrics")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("月下相思")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Free vs. Paid Features")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("9-step practice guide")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("11-step practice guide"))))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Common Mistakes &amp; Solutions")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Frequently Asked Questions")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Previous Tutorial")));
+    }
+
+    @Test
+    void tutorialDetailStripsLeadingStepNumbersWithoutBreakingInlineNumbers() throws Exception {
+        Tutorial featured = com.aicreator.aihub.config.FeaturedTutorialCatalog.create();
+        org.springframework.test.util.ReflectionTestUtils.setField(featured, "id", 8L);
+        featured.setCreatedAt(LocalDateTime.now());
+        when(tutorials.get(8L)).thenReturn(featured);
+
+        mvc.perform(get("/tutorials/8"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("steps", List.of(
+                        "Create your prompt using ChatGPT.",
+                        "Copy and paste the prompt into Antigravity.",
+                        "Use Antigravity to control Google Flow.",
+                        "Generate cinematic video clips.",
+                        "Assemble the final music video.",
+                        "Prepare the video for YouTube or the original audio for music distribution.")));
+
+        Tutorial legacy = new Tutorial();
+        legacy.setTitle("Legacy numbered tutorial");
+        legacy.setCategory("Video AI");
+        legacy.setToolsUsed("ChatGPT");
+        legacy.setVideoEmbedUrl("https://www.youtube.com/embed/Ab123456789");
+        legacy.setPromptText("Write a 10-second prompt.");
+        legacy.setStepsContent("1. Open ChatGPT\n2) Prepare 4 clips in 1080p");
+        legacy.setCreatedAt(LocalDateTime.now());
+        when(tutorials.get(99L)).thenReturn(legacy);
+
+        mvc.perform(get("/tutorials/99"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("steps", List.of(
+                        "Open ChatGPT",
+                        "Prepare 4 clips in 1080p")));
+    }
 }

@@ -15,10 +15,22 @@ public final class MediaLinks {
     private static final Pattern YOUTUBE_WATCH = Pattern.compile("v=([A-Za-z0-9_-]{11})");
     private static final Pattern TIKTOK_WATCH = Pattern.compile("/@[A-Za-z0-9._]+/video/[0-9]{10,22}");
     private static final Pattern LOCAL_LOGO = Pattern.compile("^/images/logos/[a-z0-9-]+\\.(?:svg|png|webp)$");
+    private static final Pattern LOCAL_AUDIO = Pattern.compile("^/audio/[A-Za-z0-9._-]+\\.(?:mp3|wav|ogg)$");
     private static final Pattern LOCAL_VIDEO = Pattern.compile("^/videos/[A-Za-z0-9._-]+\\.(?:mp4|webm)$");
     private static final Pattern LOCAL_THUMBNAIL = Pattern.compile("^/images/(?:tutorials/)?[A-Za-z0-9._-]+\\.(?:png|jpg|jpeg|webp)$");
 
     private MediaLinks() {
+    }
+
+    public static String localAudio(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.strip();
+        if (trimmed.isEmpty() || trimmed.length() > 512 || trimmed.contains("..")) {
+            return null;
+        }
+        return LOCAL_AUDIO.matcher(trimmed).matches() ? trimmed : null;
     }
 
     public static String localVideo(String value) {

@@ -128,8 +128,10 @@
                         ></span>
                     </div>
                     <div class="card-body">
-                        <div class="tutorial-badges" th:if="${t.featuredTutorial or !#strings.isEmpty(t.difficulty)}">
+                        <div class="tutorial-badges" th:if="${t.featuredTutorial or t.newRelease or !#strings.isEmpty(t.difficulty)}">
                             <span class="badge-featured" th:if="${t.featuredTutorial}">Featured</span>
+                            <span class="badge-pinned" th:if="${t.featuredTutorial and t.pinOrder != null}" th:text="|Pinned #0${t.pinOrder}|"></span>
+                            <span class="badge-new" th:if="${t.newRelease}">NEW</span>
                             <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
                         </div>
                         <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>

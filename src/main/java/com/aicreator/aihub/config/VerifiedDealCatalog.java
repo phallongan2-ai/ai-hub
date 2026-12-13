@@ -32,7 +32,7 @@ public final class VerifiedDealCatalog {
                         "Select Start Free on Runway to receive 125 one-time credits and test image-to-video generation before deciding whether to upgrade.",
                         "12.00",
                         "From $12/month (billed annually at $144/year) or $15/month (Standard)",
-                        "https://runwayml.com/pricing"
+                        "https://runway.com/pricing"
                 ),
                 deal(
                         "Google Flow", "Video", "/images/logos/google-flow.png",

@@ -160,6 +160,15 @@ public class TutorialService {
         tutorial.setVideoEmbedUrl(form.getVideoEmbedUrl());
         tutorial.setPromptText(form.getPromptText());
         tutorial.setStepsContent(form.getStepsContent());
+        if (form.getEstimatedTime() != null) {
+            tutorial.setEstimatedTime(form.getEstimatedTime());
+        }
+        if (form.getAudioPreviewUrl() != null) {
+            tutorial.setAudioPreviewUrl(form.getAudioPreviewUrl());
+        }
+        if (form.getPinOrder() != null) {
+            tutorial.setPinOrder(form.getPinOrder());
+        }
         boolean wasFeatured = tutorial.isFeaturedTutorial();
         boolean nowFeatured = form.isFeaturedTutorial();
         tutorial.setFeatured(nowFeatured);
