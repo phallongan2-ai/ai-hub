@@ -4,18 +4,20 @@
 
 | Time | Demonstration | Talking points |
 | --- | --- | --- |
-| 0:00–1:00 | Open the homepage, filter by Music AI, search for part of a title, then try an unmatched term. | One GET carries both filters. The repository queries MySQL and Thymeleaf renders the resulting cards. |
-| 1:00–2:00 | Open a tutorial. Show its steps, tools, video, and original source link. Click **Copy prompt** and paste into an editor. | The server validates the video host and path. JavaScript uses the Clipboard API with a fallback. |
-| 2:00–3:00 | Find CapCut in AI Deals and inspect its free-access terms and optional paid upgrade. Compare it with a paid-only tool (such as Pika), then filter by Voice. | Prices are in USD ($). Unknown prices use NULL. Each guide explains free-plan terms and cites an official source. |
-| 3:00–5:00 | Visit /admin as a guest. Sign in, create a tutorial called “Demo”, edit its prompt, and find it in the public library. Add a deal with a blank price, then edit the price. Delete both demo records and sign out. | Spring Security protects the routes, BCrypt verifies the password, and POST forms carry CSRF tokens. Cancel the first delete confirmation to demonstrate the safeguard. |
-| 5:00–6:00 | Run the query below in Workbench. Open the corresponding controller, service, repository, and entity in IntelliJ. | Trace the data from Java to SQL and back to HTML. |
+| 0:00–1:00 | Open the homepage, showcase `Pinned #01` and `Pinned #02`, filter by `Music AI`, search for a title or AI tool on `/tutorials`, and test pagination + `Clear Filters`. | One GET carries search, category, AI tool, sort, and page parameters. The repository queries MySQL and Thymeleaf renders the cards cleanly. |
+| 1:00–2:00 | Open Tutorial #02 (`Using AI Combo to Create Chinese Music for Beginners`). Show the audio preview, bilingual lyrics + **Copy Lyrics**, **Copy Prompt**, completion checklist, and an embedded YouTube tutorial. | The server validates embed hosts and local media assets. JavaScript uses the Clipboard API with a fallback and saves checklist progress locally. |
+| 2:00–3:00 | Browse `/deals`, test **Free Forever**, **Student Offers**, and **Cheapest Plans** (USD `$`), inspect `AI TOOLIFY` Contact Shop + Telegram QR modal, and sign in as a member to bookmark a tutorial into `/favorites` and edit `/profile`. | Prices are standardized in USD (`$`). `ROLE_USER` sessions are isolated from `/admin/**`, and bookmark saves are deduplicated via a MySQL unique constraint. |
+| 3:00–5:00 | Visit `/admin` as a guest (redirected), sign in as `ROLE_ADMIN`, review live dashboard stats and `/admin/users`, create/edit/pin/delete a demo tutorial or AI Deal, and sign out. | Separate Spring Security filter chains protect `/admin/**`, BCrypt verifies passwords, CSRF tokens protect all POST actions, and delete confirmation guards records. |
+| 5:00–6:00 | Run the SQL queries below in MySQL Workbench or VS Code SQLTools, and walk through `TutorialController`, `TutorialService`, `TutorialRepository`, and `Tutorial.java` in VS Code or IntelliJ IDEA. | Trace the full MVC flow from HTTP request → controller → service → JPA repository → MySQL → Thymeleaf HTML. |
 
 ```sql
 USE ai_hub_db;
 SHOW TABLES;
-SELECT title, category, created_at FROM tutorials ORDER BY created_at DESC;
-SELECT tool_name, category, cheapest_price FROM ai_deals ORDER BY tool_name;
+SELECT id, title, category, featured, pin_order, created_at FROM tutorials ORDER BY featured DESC, pin_order ASC, created_at DESC;
+SELECT id, tool_name, category, free_access_type, cheapest_price FROM ai_deals ORDER BY tool_name;
 SELECT COUNT(*) AS administrator_count FROM admins;
+SELECT COUNT(*) AS member_count FROM users;
+SELECT COUNT(*) AS favorite_count FROM favorite_tutorials;
 ```
 
 **Demo records.** Reuse an embed URL from a sample tutorial. Enter one step per line, add a short prompt, and save. To demonstrate validation, enter an HTTPS URL from an unsupported video site. The form retains your input and shows the error beside the field.
