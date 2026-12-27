@@ -159,7 +159,7 @@
                             <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
                             <div class="card-tools">
                                 <div th:replace="~{fragments :: toolChips(${t.toolBadges})}"></div>
-                                <a class="card-arrow-link" th:href="@{/tutorials/{id}(id=${t.id})}" th:aria-label="|Open ${t.title}|" aria-hidden="true">↗</a>
+                                <a class="card-arrow-link" th:href="@{/tutorials/{id}(id=${t.id})}" tabindex="-1" aria-hidden="true">↗</a>
                             </div>
                         </div>
                     </article>
