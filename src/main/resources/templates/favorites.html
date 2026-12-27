@@ -29,6 +29,9 @@
                             <img
                                 th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
                                 th:alt="|${t.title} thumbnail|"
+                                width="640"
+                                height="360"
+                                decoding="async"
                                 loading="lazy"
                             />
                         </a>

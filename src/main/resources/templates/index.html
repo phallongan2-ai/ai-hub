@@ -19,6 +19,9 @@
                     <img
                         th:src="@{/images/hero-music-studio.jpg}"
                         alt="Music recording studio with drums, electric guitars, keyboards, microphone, and warm spotlights"
+                        width="1200"
+                        height="800"
+                        decoding="async"
                         fetchpriority="high"
                     />
                 </div>
@@ -75,6 +78,9 @@
                                 <img
                                     th:src="${ft.safeThumbnailUrl != null ? ft.safeThumbnailUrl : '/images/' + cover + '.webp'}"
                                     th:alt="|${ft.title} thumbnail|"
+                                    width="640"
+                                    height="360"
+                                    decoding="async"
                                     loading="eager"
                                 />
                             </a>
@@ -121,6 +127,9 @@
                                 <img
                                     th:src="${t.safeThumbnailUrl != null ? t.safeThumbnailUrl : '/images/' + cover + '.webp'}"
                                     alt=""
+                                    width="640"
+                                    height="360"
+                                    decoding="async"
                                     loading="lazy"
                                 />
                             </a>
