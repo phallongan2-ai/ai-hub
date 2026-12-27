@@ -146,14 +146,18 @@ class ProfileAccountTests {
                 .thenReturn("Use at least 8 characters and at most 72 UTF-8 bytes for your password.");
         when(userService.changePassword("member_b", "NewPass1!")).thenReturn(member);
 
-        // Wrong current password
+        // Wrong current password — must also clear submitted password values from re-rendered HTML
         mvc.perform(post("/profile/password").with(user("member_b").roles("USER")).with(csrf())
                         .param("currentPassword", "WrongPass1!")
                         .param("newPassword", "NewPass1!")
                         .param("confirmNewPassword", "NewPass1!"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("profile"))
-                .andExpect(model().attributeHasFieldErrors("passwordForm", "currentPassword"));
+                .andExpect(model().attributeHasFieldErrors("passwordForm", "currentPassword"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("WrongPass1!"))))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("NewPass1!"))));
 
         // Weak new password
         mvc.perform(post("/profile/password").with(user("member_b").roles("USER")).with(csrf())

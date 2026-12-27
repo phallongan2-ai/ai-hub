@@ -125,6 +125,9 @@ public class ProfileController {
         }
 
         if (errors.hasErrors()) {
+            form.setCurrentPassword("");
+            form.setNewPassword("");
+            form.setConfirmNewPassword("");
             populateMemberModel(model, member);
             model.addAttribute("profileForm", prefilledProfileForm(member));
             return "profile";
