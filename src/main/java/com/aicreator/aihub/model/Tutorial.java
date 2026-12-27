@@ -18,6 +18,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * JPA entity representing an AI combination tutorial in the {@code tutorials} table.
+ * Stores workflow steps, copyable prompts, validated video/thumbnail/audio media references,
+ * featured pinning metadata, and tool lists resolved via {@link ToolLogoRegistry}.
+ */
 @Entity
 @Table(name = "tutorials")
 public class Tutorial {

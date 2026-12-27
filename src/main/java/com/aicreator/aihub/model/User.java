@@ -10,6 +10,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * JPA entity representing a registered member account stored in the {@code users} table.
+ * Enforces unique {@code username} and {@code email} constraints and stores only BCrypt password hashes.
+ */
 @Entity
 @Table(name = "users")
 public class User {

@@ -7,6 +7,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * JPA entity representing a site administrator account stored in the {@code admins} table.
+ * Administrators authenticate against the dedicated {@code /admin/**} Spring Security chain
+ * using BCrypt-hashed passwords and {@code ROLE_ADMIN}.
+ */
 @Entity
 @Table(name = "admins")
 public class Admin {

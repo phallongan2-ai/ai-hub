@@ -5,6 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Validated form DTO used by {@code POST /register} to create new {@code ROLE_USER} member accounts.
+ * Enforces full-name length, username character allowlist, email syntax, and required confirmation fields.
+ */
 public class RegistrationForm {
     @NotBlank(message = "Enter your full name.")
     @Size(min = 2, max = 120, message = "Use 2–120 characters for your full name.")

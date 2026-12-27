@@ -26,6 +26,11 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 
+/**
+ * JPA entity representing a curated AI tool access guide in the {@code ai_deals} table.
+ * Prioritizes legitimate free tiers ({@code FREE_FOREVER}, {@code FREE_CREDITS}, {@code FREE_TRIAL})
+ * and verified student offers while keeping optional paid subscription upgrades separated in USD.
+ */
 @Entity
 @Table(name = "ai_deals")
 public class AiDeal {
