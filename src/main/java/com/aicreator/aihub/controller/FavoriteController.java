@@ -97,8 +97,14 @@ public class FavoriteController {
         }
         String trimmed = returnTo.strip();
         if (!trimmed.startsWith("/") || trimmed.startsWith("//")
-                || trimmed.contains("\r") || trimmed.contains("\n")) {
+                || trimmed.contains("\\")) {
             return fallback;
+        }
+        for (int i = 0; i < trimmed.length(); i++) {
+            char ch = trimmed.charAt(i);
+            if (Character.isISOControl(ch)) {
+                return fallback;
+            }
         }
         return trimmed;
     }

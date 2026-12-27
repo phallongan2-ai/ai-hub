@@ -163,6 +163,14 @@ class FavoriteTutorialTests {
                 .andExpect(redirectedUrl("/favorites"))
                 .andExpect(flash().attribute("success", "Removed tutorial from My Favorites."));
 
+        mvc.perform(post("/favorites/10/remove").with(user("alice").roles("USER")).with(csrf())
+                        .param("returnTo", "/\\evil.example/phish"))
+                .andExpect(redirectedUrl("/favorites"));
+
+        mvc.perform(post("/favorites/10/remove").with(user("alice").roles("USER")).with(csrf())
+                        .param("returnTo", "/tutorials\t10"))
+                .andExpect(redirectedUrl("/favorites"));
+
         // Progressive AJAX toggle returns JSON state + count
         mvc.perform(post("/favorites/10/toggle").with(user("alice").roles("USER")).with(csrf())
                         .header("X-Requested-With", "XMLHttpRequest"))
