@@ -161,10 +161,12 @@ class WebFlowTests {
     void invalidDealDisplaysFieldErrors() throws Exception {
         mvc.perform(post("/admin/deals/new").with(user("reviewer").roles("ADMIN")).with(csrf())
                         .param("category", "Video AI").param("cheapestPrice", "-1")
-                        .param("dealLink", "broken").param("logoUrl", "javascript:alert(1)"))
+                        .param("dealLink", "broken").param("logoUrl", "javascript:alert(1)")
+                        .param("lastVerifiedDate", "not-a-date"))
                 .andExpect(status().isOk()).andExpect(view().name("admin/deal-form"))
                 .andExpect(model().attributeHasFieldErrors("deal", "toolName", "category", "cheapestPrice",
-                        "freeMethod", "dealLink", "logoUrl"));
+                        "freeMethod", "dealLink", "logoUrl", "lastVerifiedDate"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("YYYY-MM-DD")));
         verifyNoInteractions(deals);
     }
 

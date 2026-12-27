@@ -227,7 +227,7 @@ public class AiDeal {
     }
 
     public void setToolName(String toolName) {
-        this.toolName = toolName;
+        this.toolName = toolName == null ? null : toolName.strip();
     }
 
     public String getCategory() {
@@ -275,7 +275,8 @@ public class AiDeal {
     }
 
     public void setStudentOfferDetails(String studentOfferDetails) {
-        this.studentOfferDetails = studentOfferDetails;
+        this.studentOfferDetails = studentOfferDetails == null || studentOfferDetails.isBlank()
+                ? null : studentOfferDetails.strip();
     }
 
     public String getFreeLimitations() {
@@ -283,7 +284,8 @@ public class AiDeal {
     }
 
     public void setFreeLimitations(String freeLimitations) {
-        this.freeLimitations = freeLimitations;
+        this.freeLimitations = freeLimitations == null || freeLimitations.isBlank()
+                ? null : freeLimitations.strip();
     }
 
     public String getFreeMethod() {
@@ -307,7 +309,8 @@ public class AiDeal {
     }
 
     public void setOptionalPaidPrice(String optionalPaidPrice) {
-        this.optionalPaidPrice = optionalPaidPrice;
+        this.optionalPaidPrice = optionalPaidPrice == null || optionalPaidPrice.isBlank()
+                ? null : optionalPaidPrice.strip();
     }
 
     public String getDealLink() {
@@ -315,7 +318,7 @@ public class AiDeal {
     }
 
     public void setDealLink(String dealLink) {
-        this.dealLink = dealLink;
+        this.dealLink = dealLink == null ? null : dealLink.strip();
     }
 
     public LocalDate getLastVerifiedDate() {
