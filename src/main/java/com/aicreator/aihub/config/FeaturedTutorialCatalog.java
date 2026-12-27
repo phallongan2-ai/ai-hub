@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 import com.aicreator.aihub.model.Tutorial;
 
+/**
+ * Curated factory for Featured Tutorial #01 (pinned beginner AI music video workflow).
+ */
 public final class FeaturedTutorialCatalog {
 
     public static final String TITLE = "How to Create a Music Video Using AI — Complete Beginner's Guide";

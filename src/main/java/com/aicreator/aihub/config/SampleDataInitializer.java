@@ -14,6 +14,11 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+/**
+ * Opt-in startup seeder ({@code aihub.seed-samples=true}) that populates empty {@code tutorials}
+ * and {@code ai_deals} tables inside a transaction coordinated by a MySQL named lock to prevent
+ * duplicate rows during concurrent application starts.
+ */
 @Component
 @ConditionalOnProperty(name = "aihub.seed-samples", havingValue = "true")
 public class SampleDataInitializer implements ApplicationRunner {

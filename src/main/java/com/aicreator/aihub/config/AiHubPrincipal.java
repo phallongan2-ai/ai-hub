@@ -5,6 +5,10 @@ import java.util.Collection;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+/**
+ * Custom Spring Security {@link UserDetails} implementation carrying a human-readable display name
+ * alongside the account's username, BCrypt hash, and granted roles.
+ */
 public class AiHubPrincipal implements UserDetails {
     private final String username;
     private final String passwordHash;

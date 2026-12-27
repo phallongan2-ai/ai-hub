@@ -6,6 +6,10 @@ import java.util.List;
 
 import com.aicreator.aihub.model.AiDeal;
 
+/**
+ * Curated catalog of 12 verified AI tool access guides with free-tier details, student offers,
+ * official HTTPS source links, and standardized USD reference pricing.
+ */
 public final class VerifiedDealCatalog {
 
     public static final LocalDate VERIFIED_DATE = LocalDate.of(2026, 12, 8);

@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 import com.aicreator.aihub.model.Tutorial;
 
+/**
+ * Curated factory and reusable prompts for Featured Tutorial #02 (Chinese music AI combo workflow).
+ */
 public final class Tutorial02Catalog {
 
     public static final String TITLE = "Using AI Combo to Create Chinese Music for Beginners";

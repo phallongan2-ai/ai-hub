@@ -12,6 +12,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+/**
+ * Startup runner that creates the first {@code ROLE_ADMIN} account from environment variables
+ * ({@code AIHUB_ADMIN_USERNAME} / {@code AIHUB_ADMIN_PASSWORD}) only when the {@code admins}
+ * table is empty, enforcing a 12–72 UTF-8 byte password policy and BCrypt hashing.
+ */
 @Component
 @ConditionalOnProperty(name = "aihub.admin-bootstrap", havingValue = "true", matchIfMissing = true)
 public class AdminInitializer implements ApplicationRunner {
