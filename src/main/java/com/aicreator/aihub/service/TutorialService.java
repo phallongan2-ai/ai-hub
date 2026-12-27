@@ -23,12 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class TutorialService {
     public static final int DEFAULT_PAGE_SIZE = 3;
     public static final int MAX_PAGE_SIZE = 24;
-    public static final Map<String, String> SORT_OPTIONS = Map.ofEntries(
-            Map.entry("newest", "Newest (Featured first)"),
-            Map.entry("oldest", "Oldest first"),
-            Map.entry("title-asc", "Title (A–Z)"),
-            Map.entry("title-desc", "Title (Z–A)")
-    );
     public static final Map<String, String> ORDERED_SORT_OPTIONS;
 
     static {
