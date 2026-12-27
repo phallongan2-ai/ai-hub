@@ -19,6 +19,7 @@
                             <a
                                 th:href="@{/tutorials(search=${search},tool=${tool},sort=${sort})}"
                                 th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                                th:aria-current="${#strings.isEmpty(category)} ? 'true'"
                                 >All</a
                             >
                             <a
@@ -26,6 +27,7 @@
                                 th:href="@{/tutorials(search=${search},category=${c},tool=${tool},sort=${sort})}"
                                 th:text="${c}"
                                 th:classappend="${category == c} ? 'selected'"
+                                th:aria-current="${category == c} ? 'true'"
                             ></a>
                         </div>
                     </div>

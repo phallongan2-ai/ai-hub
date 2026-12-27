@@ -109,6 +109,7 @@
                             th:text="${entry.value}"
                             th:href="@{/deals(search=${search},category=${category},pricing=${entry.key},sort=${sort})}"
                             th:classappend="${pricing == entry.key} ? 'selected'"
+                            th:aria-current="${pricing == entry.key} ? 'true'"
                         ></a>
                     </div>
                 </div>
@@ -119,12 +120,14 @@
                             <a
                                 th:href="@{/deals(search=${search},pricing=${pricing},sort=${sort})}"
                                 th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                                th:aria-current="${#strings.isEmpty(category)} ? 'true'"
                                 >All Categories</a
                             ><a
                                 th:each="entry : ${categories}"
                                 th:text="${entry.value}"
                                 th:href="@{/deals(search=${search},category=${entry.key},pricing=${pricing},sort=${sort})}"
                                 th:classappend="${category == entry.key} ? 'selected'"
+                                th:aria-current="${category == entry.key} ? 'true'"
                             ></a>
                         </div>
                     </div>

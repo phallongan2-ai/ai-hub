@@ -22,6 +22,7 @@
                             th:text="${entry.value}"
                             th:href="@{/admin/deals(search=${search},category=${category},pricing=${entry.key})}"
                             th:classappend="${pricing == entry.key} ? 'selected'"
+                            th:aria-current="${pricing == entry.key} ? 'true'"
                         ></a>
                     </div>
                 </div>
@@ -30,12 +31,14 @@
                         <a
                             th:href="@{/admin/deals(search=${search},pricing=${pricing})}"
                             th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                            th:aria-current="${#strings.isEmpty(category)} ? 'true'"
                             >All Categories</a
                         ><a
                             th:each="entry : ${categories}"
                             th:text="${entry.value}"
                             th:href="@{/admin/deals(search=${search},category=${entry.key},pricing=${pricing})}"
                             th:classappend="${category == entry.key} ? 'selected'"
+                            th:aria-current="${category == entry.key} ? 'true'"
                         ></a>
                     </div>
                     <form class="searchbox" th:action="@{/admin/deals}" method="get">

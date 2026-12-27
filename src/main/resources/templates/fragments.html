@@ -21,11 +21,11 @@
                     ></a
                 >
                 <div class="site-nav">
-                    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
-                    <a th:href="@{/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'"
+                    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'" th:aria-current="${active == 'home'} ? 'page'">Home</a>
+                    <a th:href="@{/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'" th:aria-current="${active == 'tutorials'} ? 'page'"
                         >Tutorials</a
                     >
-                    <a th:href="@{/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a>
+                    <a th:href="@{/deals}" th:classappend="${active == 'deals'} ? 'active'" th:aria-current="${active == 'deals'} ? 'page'">AI Deals</a>
                     <a th:href="@{/deals#contact-shop}">Contact Shop</a>
                 </div>
                 <label class="theme-switch" for="theme-preference" title="Choose theme">
@@ -103,11 +103,11 @@
         </footer>
         <div th:fragment="adminNav(active)" class="admin-nav">
             <nav aria-label="Admin navigation">
-                <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Overview</a
-                ><a th:href="@{/admin/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'"
+                <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'" th:aria-current="${active == 'dashboard'} ? 'page'">Overview</a
+                ><a th:href="@{/admin/tutorials}" th:classappend="${active == 'tutorials'} ? 'active'" th:aria-current="${active == 'tutorials'} ? 'page'"
                     >Tutorials</a
-                ><a th:href="@{/admin/deals}" th:classappend="${active == 'deals'} ? 'active'">AI Deals</a
-                ><a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Members</a>
+                ><a th:href="@{/admin/deals}" th:classappend="${active == 'deals'} ? 'active'" th:aria-current="${active == 'deals'} ? 'page'">AI Deals</a
+                ><a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'" th:aria-current="${active == 'users'} ? 'page'">Members</a>
             </nav>
             <form th:action="@{/admin/logout}" method="post">
                 <button class="text-button" type="submit">Sign out</button>

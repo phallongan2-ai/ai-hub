@@ -19,11 +19,13 @@
                         <a
                             th:href="@{/admin/users(search=${search},sort=${sort})}"
                             th:classappend="${#strings.isEmpty(filter)} ? 'selected'"
+                            th:aria-current="${#strings.isEmpty(filter)} ? 'true'"
                             >All Members</a
                         >
                         <a
                             th:href="@{/admin/users(search=${search},filter='with-favorites',sort=${sort})}"
                             th:classappend="${filter == 'with-favorites'} ? 'selected'"
+                            th:aria-current="${filter == 'with-favorites'} ? 'true'"
                             >With Saved Tutorials</a
                         >
                     </div>

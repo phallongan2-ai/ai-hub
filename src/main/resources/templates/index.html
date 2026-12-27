@@ -50,6 +50,7 @@
                         <a
                             th:href="@{/(search=${search})}+'#tutorials'"
                             th:classappend="${#strings.isEmpty(category)} ? 'selected'"
+                            th:aria-current="${#strings.isEmpty(category)} ? 'true'"
                             >All</a
                         >
                         <a
@@ -57,6 +58,7 @@
                             th:href="@{/(search=${search},category=${c})}+'#tutorials'"
                             th:text="${c}"
                             th:classappend="${category == c} ? 'selected'"
+                            th:aria-current="${category == c} ? 'true'"
                         ></a>
                     </div>
                     <div class="filter-meta">
