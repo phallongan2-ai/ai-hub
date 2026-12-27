@@ -93,7 +93,7 @@ ai-hub/
 │   │       ├── static/              # CSS, JS, Bootstrap 5.3.8, DM Sans font, images, logos, audio
 │   │       └── templates/           # Thymeleaf views (public, member, and admin/)
 │   └── test/
-│       └── java/com/aicreator/aihub/# 15 JUnit 5 / MockMvc / MySQL test suites (72 test cases)
+│       └── java/com/aicreator/aihub/# 32 JUnit 5 / MockMvc / H2 @DataJpaTest / MySQL test suites (107 tests)
 ├── .gitignore                       # Excludes target/, IDE files, secrets, DB dumps, large .mp4 files
 ├── mvnw / mvnw.cmd                  # Cross-platform Maven Wrapper scripts
 ├── pom.xml                          # Maven dependencies and Spring Boot build configuration
@@ -247,39 +247,29 @@ Once `Started AiHubApplication` appears in the console, open:
 ### Executing Tests
 
 ```powershell
-# Default suite (64 active tests + 8 opt-in MySqlCrudTests skipped unless enabled)
+# Default suite (99 active tests across 31 suites + 8 opt-in MySqlCrudTests skipped unless enabled)
 .\mvnw.cmd test
 
 # Full clean build + test + JAR verification
 .\mvnw.cmd clean verify
 ```
 
-To also run the isolated transactional `MySqlCrudTests` suite against `ai_hub_test`, prepare the test schema with `.\scripts\Setup-LocalMySql.ps1 -TestDatabase` and set `AIHUB_TEST_MYSQL=true` and `AIHUB_TEST_DB_PASSWORD` (see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)).
+To also run the isolated transactional `MySqlCrudTests` suite against `ai_hub_test`, prepare the test schema with `.\scripts\Setup-LocalMySql.ps1 -TestDatabase` and set `AIHUB_TEST_MYSQL=true` and `AIHUB_TEST_DB_PASSWORD` (see [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)).
 
 ### Actual Verified Results (December 27, 2026 — Isolated Clean Build)
 
-Verified via `.\mvnw.cmd clean verify` in an isolated clean worktree (JDK `21.0.13.1`, Spring Boot `3.5.16`, Maven `3.9.16`, MySQL `8.0.45`):
+Verified via `.\mvnw.cmd clean verify` in an isolated clean worktree (JDK `21.0.13.1`, Spring Boot `3.5.16`, Maven `3.9.16`, test-scoped H2 `MODE=MySQL`, and live MySQL `8.0.45`):
 
-- **Build Result:** `BUILD SUCCESS` (`target/ai-hub-0.0.1-SNAPSHOT.jar` repackaged cleanly)
-- **Test Summary:** **72 tests total — 64 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset)
+- **Build Result:** `BUILD SUCCESS` (`25.694 s`; verified `0` H2 entries inside repackaged production JAR)
+- **Test Summary:** **107 tests total across 32 suites — 99 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset)
 
-| Test Suite | Tests | Result | Scope Verified |
-| --- | ---: | --- | --- |
-| `AdminDashboardTests` | 5 | Passed | Dashboard stats, member directory, admin search/filter, `UserService` member sorting |
-| `AdminInitializerTests` | 3 | Passed | First-admin bootstrap policy (12–72 UTF-8 bytes), skip rules, concurrent insert guard |
-| `AiHubDatabaseTests` | 1 | Passed | Live read-only JDBC connection to MySQL 8 `ai_hub_db` |
-| `AuthSecurityTests` | 3 | Passed | Password strength edge cases, admin/user username collision, `NavigationModelAdvice` states |
-| `CatalogBackfillTests` | 3 | Passed | Startup backfill idempotency across tutorials and verified deals |
-| `FavoriteTutorialTests` | 4 | Passed | Bookmark CRUD, duplicate prevention, `ROLE_USER` enforcement, single-query lookups, open-redirect blocking |
-| `MediaLinksTests` | 11 | Passed | YouTube/TikTok embed normalization, HTTPS validation, local media/logo sanitization |
-| `ModelUnitTests` | 2 | Passed | `AiDeal` USD pricing/badge helpers and `Tutorial.isNewRelease()` / tool list parsing |
-| `ProfileAccountTests` | 6 | Passed | Profile updates, password change validation & field clearing, empty-name avatar guard |
-| `SearchFilterPaginationTests` | 4 | Passed | Tutorial & AI Deal search, filters, sorting, pagination clamping, and `PageMeta` |
-| `ShopContactTests` | 3 | Passed | `AI TOOLIFY` shop config, Telegram link validation, QR asset detection |
-| `ToolLogoRegistryTests` | 4 | Passed | Tool badge & official logo resolution and fallback behavior |
-| `TutorialGuideCatalogTests` | 2 | Passed | Tutorial #02 rich guide integrity (chapters, 9 steps, HTTPS links, bilingual lyrics, FAQ) |
-| `WebFlowTests` | 13 | Passed | Public routes, security headers, 400 error handling, clean-clone video fallback, auth/CSRF/403 |
-| `MySqlCrudTests` | 8 | Opt-in (`Skipped` by default) | Isolated transactional CRUD on `ai_hub_test` when `AIHUB_TEST_MYSQL=true` |
+| Test Category | Suites | Active Tests | Scope Verified |
+| --- | ---: | ---: | --- |
+| **JPA Repository Integration (Test-Scoped H2 `MODE=MySQL`)** | 4 | 10 | `TutorialRepository`, `AiDealRepository`, `UserRepository`, `AdminRepository`, `FavoriteTutorialRepository` queries, sorting & DB unique constraints |
+| **Live MySQL 8 Connectivity** | 1 | 1 | `AiHubDatabaseTests` live read-only JDBC connection to MySQL `8.0.45` `ai_hub_db` |
+| **Unit, Model, Catalog & Validation Suites** | 13 | 38 | Services, `MediaLinks`, `ToolLogoRegistry`, `AdminInitializer`, backfills, schema migration, Jakarta Bean Validation, password policy |
+| **MockMvc Controller, Auth, Error & Accessibility Suites** | 13 | 50 | Public/member/admin CRUD routes, security headers, CSRF/403/400/404/405, clean-clone video fallback, WCAG `aria-*` & `<time>` semantics |
+| **Opt-In MySQL Write Integration (`MySqlCrudTests`)** | 1 | 8 *(skipped by default)* | Transactional write/CRUD verification against isolated `ai_hub_test` when `AIHUB_TEST_MYSQL=true` |
 
 ---
 
@@ -332,6 +322,9 @@ Verified via `.\mvnw.cmd clean verify` in an isolated clean worktree (JDK `21.0.
 
 - [Project Architecture](docs/PROJECT_ARCHITECTURE.md)
 - [Database Design](docs/DATABASE_DESIGN.md)
+- [Security Model](docs/SECURITY_MODEL.md)
+- [Testing Guide](docs/TESTING_GUIDE.md)
+- [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
 - [Sample Sources & Pricing Notes](docs/SAMPLE_SOURCES.md)
 - [Test Results](docs/TEST_RESULTS.md)
 - [Demo Guide](docs/DEMO_GUIDE.md)

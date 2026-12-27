@@ -1,5 +1,18 @@
 # AI Hub test results
 
+## Phase 2 QA, H2 repository & test coverage expansion, December 27, 2026
+
+Verified inside an isolated development worktree (`feat/phase2-qa-coverage-20261227`) on Windows 11, OpenJDK `21.0.13.1`, Spring Boot `3.5.16`, Maven Wrapper `3.9.16`, test-scoped H2 (`MODE=MySQL`), and permanent `MySQL80` (`8.0.45`, port `3306`, `ai_hub_db`).
+
+- **Maven (`.\mvnw.cmd clean verify`):** **`BUILD SUCCESS`** (`25.694 s`, **32 test suites**).
+- **Automated Test Summary:** **107 tests total — 99 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset):
+  - **Repository Integration (`@DataJpaTest`, test-scoped H2 `MODE=MySQL`):** `TutorialRepositoryTests` (`3/3`), `AiDealRepositoryTests` (`2/2`), `UserAndAdminRepositoryTests` (`3/3`), `FavoriteTutorialRepositoryTests` (`2/2`).
+  - **Live MySQL 8 Connectivity:** `AiHubDatabaseTests` (`1/1`, read-only against `localhost:3306/ai_hub_db`).
+  - **Service, Model, Migration & Validation Unit Suites:** `TutorialServiceTests` (`2/2`), `AiDealServiceTests` (`2/2`), `ModelUnitTests` (`2/2`), `PrincipalAndEntityTests` (`2/2`), `FormValidationTests` (`2/2`), `EntityValidationTests` (`2/2`), `AdminInitializerTests` (`3/3`), `CatalogBackfillTests` (`3/3`), `CatalogAndMigrationTests` (`3/3`), `TutorialGuideCatalogTests` (`2/2`), `MediaLinksTests` (`11/11`), `ToolLogoRegistryTests` (`4/4`), `AuthSecurityTests` (`3/3`).
+  - **MockMvc Controller, Auth, Error & Accessibility Suites:** `WebFlowTests` (`13/13`), `AdminDashboardTests` (`5/5`), `AdminCrudControllerTests` (`2/2`), `AuthControllerTests` (`2/2`), `ProfileAccountTests` (`6/6`), `ProfileControllerEdgeTests` (`2/2`), `FavoriteTutorialTests` (`4/4`), `SearchFilterPaginationTests` (`4/4`), `TutorialDetailNavigationTests` (`1/1`), `HomeControllerTests` (`1/1`), `ShopContactTests` (`3/3`), `ErrorHandlingTests` (`2/2`), `AccessibilityViewTests` (`2/2`).
+- **Production JAR Isolation Check:** Verified `0` H2 entries inside repackaged `target/ai-hub-0.0.1-SNAPSHOT.jar` and `1` MySQL Connector/J driver entry.
+- **MySQL 8 Live Browser Regression Verification:** Executed both `scripts/check-e2e-quality.cjs` (`28/28` passed) and updated `scripts/check-browser.cjs` against the freshly built JAR connected read-only to MySQL `8.0.45` `ai_hub_db`.
+
 ## Final clean-clone & submission readiness verification, December 27, 2026
 
 Verified in an isolated temporary directory containing only the `145` GitHub-tracked files (`0` files from `target/`, `0` `.vscode/` files, `0` `.mp4` videos) on Windows 11, OpenJDK `21.0.13.1`, Spring Boot `3.5.16`, Maven Wrapper `3.9.16`, and permanent `MySQL80` (`8.0.45`, port `3306`, `ai_hub_db`).
