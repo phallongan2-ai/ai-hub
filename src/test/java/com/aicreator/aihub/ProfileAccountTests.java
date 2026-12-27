@@ -212,6 +212,19 @@ class ProfileAccountTests {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void profilePageHandlesEmptyFullNameAvatarSafely() throws Exception {
+        User emptyNameMember = sampleMember("OldPass1!");
+        emptyNameMember.setFullName("");
+        when(userService.findByUsername("member_b")).thenReturn(Optional.of(emptyNameMember));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profile")
+                        .with(user("member_b").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString(">?<")));
+    }
+
     private User sampleMember(String rawPassword) {
         User member = new User();
         ReflectionTestUtils.setField(member, "id", 7L);

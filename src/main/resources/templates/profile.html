@@ -20,7 +20,7 @@
                         <span
                             class="profile-avatar"
                             aria-hidden="true"
-                            th:text="${#strings.substring(profileFullName,0,1)}"
+                            th:text="${#strings.isEmpty(profileFullName) ? '?' : #strings.substring(profileFullName,0,1)}"
                             >A</span
                         >
                         <div>
