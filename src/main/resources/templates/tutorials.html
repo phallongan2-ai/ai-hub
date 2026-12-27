@@ -139,7 +139,12 @@
                             <span class="badge-new" th:if="${t.newRelease}">NEW</span>
                             <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
                         </div>
-                        <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>
+                        <p class="card-date">
+                            <time
+                                th:datetime="${t.createdAt}"
+                                th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"
+                            ></time>
+                        </p>
                         <h3>
                             <a th:href="@{/tutorials/{id}(id=${t.id})}" th:text="${t.title}"></a>
                         </h3>

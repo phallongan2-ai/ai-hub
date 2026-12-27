@@ -96,7 +96,12 @@
                                 <span class="badge-difficulty" th:if="${!#strings.isEmpty(ft.difficulty)}" th:text="${ft.difficulty}">Beginner</span>
                                 <span class="pill-label" th:text="${ft.category}">Music AI / Video AI</span>
                             </div>
-                            <p class="card-date" th:text="${#temporals.format(ft.createdAt,'MMM d, yyyy')}"></p>
+                            <p class="card-date">
+                                <time
+                                    th:datetime="${ft.createdAt}"
+                                    th:text="${#temporals.format(ft.createdAt,'MMM d, yyyy')}"
+                                ></time>
+                            </p>
                             <h3><a class="featured-title-link" th:href="@{/tutorials/{id}(id=${ft.id})}" th:text="${ft.title}"></a></h3>
                             <p class="featured-desc" th:if="${!#strings.isEmpty(ft.description)}" th:text="${ft.description}"></p>
                             <div class="featured-tools-wrap">
@@ -156,7 +161,12 @@
                                 <span class="badge-new" th:if="${t.newRelease}">NEW</span>
                                 <span class="badge-difficulty" th:if="${!#strings.isEmpty(t.difficulty)}" th:text="${t.difficulty}"></span>
                             </div>
-                            <p class="card-date" th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"></p>
+                            <p class="card-date">
+                                <time
+                                    th:datetime="${t.createdAt}"
+                                    th:text="${#temporals.format(t.createdAt,'MMM d, yyyy')}"
+                                ></time>
+                            </p>
                             <h3><a th:href="@{/tutorials/{id}(id=${t.id})}" th:text="${t.title}"></a></h3>
                             <p class="card-desc" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}"></p>
                             <div class="card-tools">
