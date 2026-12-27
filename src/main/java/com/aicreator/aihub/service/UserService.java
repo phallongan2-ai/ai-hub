@@ -2,8 +2,11 @@ package com.aicreator.aihub.service;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -26,6 +29,17 @@ public class UserService {
     private static final Pattern HAS_LOWER = Pattern.compile("[a-z]");
     private static final Pattern HAS_DIGIT = Pattern.compile("[0-9]");
     private static final Pattern HAS_SPECIAL = Pattern.compile("[^A-Za-z0-9\\s]");
+
+    public static final Map<String, String> MEMBER_SORT_OPTIONS;
+
+    static {
+        Map<String, String> sorts = new LinkedHashMap<>();
+        sorts.put("newest", "Newest members");
+        sorts.put("oldest", "Oldest members");
+        sorts.put("name-asc", "Full name (A–Z)");
+        sorts.put("username-asc", "Username (A–Z)");
+        MEMBER_SORT_OPTIONS = Map.copyOf(sorts);
+    }
 
     private final UserRepository users;
     private final AdminRepository admins;
@@ -139,6 +153,49 @@ public class UserService {
 
     public List<User> findRecentMembers() {
         return users.findTop5ByOrderByCreatedAtDescIdDesc();
+    }
+
+    public static String normalizeMemberFilter(String filter) {
+        return "with-favorites".equalsIgnoreCase(filter == null ? "" : filter.strip())
+                ? "with-favorites"
+                : "";
+    }
+
+    public static String normalizeMemberSort(String sort) {
+        if (sort == null) {
+            return "newest";
+        }
+        String key = sort.strip().toLowerCase(Locale.ROOT);
+        return MEMBER_SORT_OPTIONS.containsKey(key) ? key : "newest";
+    }
+
+    public static List<MemberSummary> summarizeAndSort(List<User> rawMembers,
+                                                       Map<Long, Long> savedCounts,
+                                                       String filter,
+                                                       String sort) {
+        Map<Long, Long> safeCounts = savedCounts == null ? Map.of() : savedCounts;
+        String normalizedFilter = normalizeMemberFilter(filter);
+        String normalizedSort = normalizeMemberSort(sort);
+        return (rawMembers == null ? List.<User>of() : rawMembers).stream()
+                .map(u -> MemberSummary.from(u, safeCounts.getOrDefault(u.getId(), 0L)))
+                .filter(m -> normalizedFilter.isEmpty() || m.savedCount() > 0)
+                .sorted(memberComparator(normalizedSort))
+                .toList();
+    }
+
+    private static Comparator<MemberSummary> memberComparator(String sort) {
+        return switch (sort) {
+            case "oldest" -> Comparator.comparing(
+                    MemberSummary::createdAt, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(MemberSummary::id, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "name-asc" -> Comparator.comparing(
+                    m -> m.fullName() == null ? "" : m.fullName().toLowerCase(Locale.ROOT));
+            case "username-asc" -> Comparator.comparing(
+                    m -> m.username() == null ? "" : m.username().toLowerCase(Locale.ROOT));
+            default -> Comparator.comparing(
+                    MemberSummary::createdAt, Comparator.nullsFirst(Comparator.reverseOrder()))
+                    .thenComparing(MemberSummary::id, Comparator.nullsFirst(Comparator.reverseOrder()));
+        };
     }
 
     /**

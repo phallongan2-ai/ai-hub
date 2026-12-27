@@ -186,6 +186,12 @@ class AdminDashboardTests {
         normalized.setAudioPreviewUrl("  /audio/yue_xia_xiang_si.mp3  ");
         assertThat(normalized.getEstimatedTime()).isNull();
         assertThat(normalized.getAudioPreviewUrl()).isEqualTo("/audio/yue_xia_xiang_si.mp3");
+
+        User bob = sampleMember(2L, "Bob Tran", "bob_t", "bob@example.com", LocalDateTime.now().minusDays(1));
+        List<UserService.MemberSummary> sorted = UserService.summarizeAndSort(
+                List.of(alice, bob), Map.of(1L, 2L), "with-favorites", "oldest");
+        assertThat(sorted).extracting(UserService.MemberSummary::username).containsExactly("alice_n");
+        assertThat(UserService.normalizeMemberSort("invalid")).isEqualTo("newest");
     }
 
     private User sampleMember(Long id, String fullName, String username, String email, LocalDateTime createdAt) {

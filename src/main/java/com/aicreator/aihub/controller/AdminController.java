@@ -1,9 +1,6 @@
 package com.aicreator.aihub.controller;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import com.aicreator.aihub.model.AiDeal;
@@ -31,17 +28,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
-    private static final Map<String, String> MEMBER_SORT_OPTIONS;
-
-    static {
-        Map<String, String> sorts = new LinkedHashMap<>();
-        sorts.put("newest", "Newest members");
-        sorts.put("oldest", "Oldest members");
-        sorts.put("name-asc", "Full name (A–Z)");
-        sorts.put("username-asc", "Username (A–Z)");
-        MEMBER_SORT_OPTIONS = Map.copyOf(sorts);
-    }
-
     private final TutorialService tutorials;
     private final AiDealService deals;
     private final UserService users;
@@ -214,23 +200,17 @@ public class AdminController {
                               @RequestParam(defaultValue = "newest") String sort,
                               Model model) {
         String normalizedSearch = TutorialService.normalizeQuery(search);
-        String normalizedFilter = "with-favorites".equalsIgnoreCase(filter == null ? "" : filter.strip())
-                ? "with-favorites"
-                : "";
-        String normalizedSort = normalizeMemberSort(sort);
+        String normalizedFilter = UserService.normalizeMemberFilter(filter);
+        String normalizedSort = UserService.normalizeMemberSort(sort);
 
         Map<Long, Long> savedCounts = safeSavedCounts();
-        List<User> rawMembers = users.searchMembers(normalizedSearch);
-        List<UserService.MemberSummary> members = (rawMembers == null ? List.<User>of() : rawMembers).stream()
-                .map(u -> UserService.MemberSummary.from(u, savedCounts.getOrDefault(u.getId(), 0L)))
-                .filter(m -> normalizedFilter.isEmpty() || m.savedCount() > 0)
-                .sorted(memberComparator(normalizedSort))
-                .toList();
+        List<UserService.MemberSummary> members = UserService.summarizeAndSort(
+                users.searchMembers(normalizedSearch), savedCounts, normalizedFilter, normalizedSort);
 
         model.addAttribute("members", members);
         model.addAttribute("totalMembers", users.countMembers());
         model.addAttribute("totalFavorites", favorites.countAll());
-        model.addAttribute("sortOptions", MEMBER_SORT_OPTIONS);
+        model.addAttribute("sortOptions", UserService.MEMBER_SORT_OPTIONS);
         model.addAttribute("search", normalizedSearch);
         model.addAttribute("filter", normalizedFilter);
         model.addAttribute("sort", normalizedSort);
@@ -242,29 +222,6 @@ public class AdminController {
     private Map<Long, Long> safeSavedCounts() {
         Map<Long, Long> counts = favorites.countSavedByUserId();
         return counts == null ? Map.of() : counts;
-    }
-
-    private static String normalizeMemberSort(String sort) {
-        if (sort == null) {
-            return "newest";
-        }
-        String key = sort.strip().toLowerCase(Locale.ROOT);
-        return MEMBER_SORT_OPTIONS.containsKey(key) ? key : "newest";
-    }
-
-    private static Comparator<UserService.MemberSummary> memberComparator(String sort) {
-        return switch (sort) {
-            case "oldest" -> Comparator.comparing(
-                    UserService.MemberSummary::createdAt, Comparator.nullsLast(Comparator.naturalOrder()))
-                    .thenComparing(UserService.MemberSummary::id, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "name-asc" -> Comparator.comparing(
-                    m -> m.fullName() == null ? "" : m.fullName().toLowerCase(Locale.ROOT));
-            case "username-asc" -> Comparator.comparing(
-                    m -> m.username() == null ? "" : m.username().toLowerCase(Locale.ROOT));
-            default -> Comparator.comparing(
-                    UserService.MemberSummary::createdAt, Comparator.nullsFirst(Comparator.reverseOrder()))
-                    .thenComparing(UserService.MemberSummary::id, Comparator.nullsFirst(Comparator.reverseOrder()));
-        };
     }
 
     @GetMapping("/deals/new")
