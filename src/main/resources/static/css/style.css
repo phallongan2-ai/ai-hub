@@ -120,6 +120,7 @@ body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 "
 a { color: var(--link); text-underline-offset: .18em; }
 a:hover { color: var(--link-hover); }
 button, input, textarea, select { font: inherit; }
+button, a.action, .pills a, .page-link-btn, .bookmark-btn { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .shell { width: min(1232px, calc(100% - clamp(32px, 9vw, 144px))); margin-inline: auto; }
 .site-head { border-bottom: 1px solid var(--line); background: var(--nav-surface); }
@@ -589,6 +590,8 @@ form[aria-busy="true"] { cursor: progress; }
     .person-icon { display: none; }
     .site-nav a, .admin-link, .nav-register, .nav-profile, .nav-fav-link { font-size: .79rem; }
     .site-nav { gap: 11px; }
+    .pills a { min-height: 38px; display: inline-flex; align-items: center; }
+    .admin-table td, .admin-table th { overflow-wrap: anywhere; }
     .site-foot .shell { gap: 9px; }
     .admin-nav { align-items: flex-start; gap: 6px; }
     .admin-nav nav { gap: 9px; }
