@@ -80,9 +80,10 @@
                                 autocomplete="name"
                                 minlength="2"
                                 maxlength="120"
+                                th:attr="aria-invalid=${#fields.hasErrors('fullName') ? 'true' : null},aria-describedby=${#fields.hasErrors('fullName') ? 'profileFullName-error' : null}"
                                 required
                             />
-                            <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                            <p id="profileFullName-error" class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
                         </div>
                         <div class="field">
                             <label for="profileEmail">Email</label>
@@ -93,9 +94,10 @@
                                 th:field="*{email}"
                                 autocomplete="email"
                                 maxlength="160"
+                                th:attr="aria-invalid=${#fields.hasErrors('email') ? 'true' : null},aria-describedby=${#fields.hasErrors('email') ? 'profileEmail-error' : null}"
                                 required
                             />
-                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                            <p id="profileEmail-error" class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
                         </div>
                         <div class="form-actions">
                             <button class="action" type="submit">Save changes <span aria-hidden="true">→</span></button>
@@ -123,6 +125,7 @@
                                     type="password"
                                     th:field="*{currentPassword}"
                                     autocomplete="current-password"
+                                    th:attr="aria-invalid=${#fields.hasErrors('currentPassword') ? 'true' : null},aria-describedby=${#fields.hasErrors('currentPassword') ? 'currentPassword-error' : null}"
                                     required
                                 />
                                 <button
@@ -136,6 +139,7 @@
                                 </button>
                             </div>
                             <p
+                                id="currentPassword-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('currentPassword')}"
                                 th:errors="*{currentPassword}"
@@ -153,6 +157,7 @@
                                     minlength="8"
                                     maxlength="72"
                                     data-password-strength
+                                    th:attr="aria-invalid=${#fields.hasErrors('newPassword') ? 'true' : null},aria-describedby=${#fields.hasErrors('newPassword') ? 'newPassword-error' : null}"
                                     required
                                 />
                                 <button
@@ -172,6 +177,7 @@
                                 </small>
                             </div>
                             <p
+                                id="newPassword-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('newPassword')}"
                                 th:errors="*{newPassword}"
@@ -188,6 +194,7 @@
                                     autocomplete="new-password"
                                     minlength="8"
                                     maxlength="72"
+                                    th:attr="aria-invalid=${#fields.hasErrors('confirmNewPassword') ? 'true' : null},aria-describedby=${#fields.hasErrors('confirmNewPassword') ? 'confirmNewPassword-error' : null}"
                                     required
                                 />
                                 <button
@@ -201,6 +208,7 @@
                                 </button>
                             </div>
                             <p
+                                id="confirmNewPassword-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('confirmNewPassword')}"
                                 th:errors="*{confirmNewPassword}"

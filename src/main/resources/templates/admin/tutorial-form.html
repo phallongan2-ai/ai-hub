@@ -26,17 +26,25 @@
                             type="text"
                             th:field="*{title}"
                             maxlength="200"
+                            th:attr="aria-invalid=${#fields.hasErrors('title') ? 'true' : null},aria-describedby=${#fields.hasErrors('title') ? 'title-error' : null}"
                             required
                         />
-                        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                        <p id="title-error" class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
                     </div>
                     <div class="field">
                         <label for="category">Category</label>
-                        <select id="category" class="form-select" th:field="*{category}" required>
+                        <select
+                            id="category"
+                            class="form-select"
+                            th:field="*{category}"
+                            th:attr="aria-invalid=${#fields.hasErrors('category') ? 'true' : null},aria-describedby=${#fields.hasErrors('category') ? 'category-error' : null}"
+                            required
+                        >
                             <option value="">Select a category</option>
                             <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
                         </select>
                         <p
+                            id="category-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('category')}"
                             th:errors="*{category}"
@@ -106,10 +114,12 @@
                             type="text"
                             th:field="*{videoEmbedUrl}"
                             maxlength="512"
+                            th:attr="aria-invalid=${#fields.hasErrors('videoEmbedUrl') ? 'true' : null},aria-describedby=${#fields.hasErrors('videoEmbedUrl') ? 'videoEmbedUrl-hint videoEmbedUrl-error' : 'videoEmbedUrl-hint'}"
                             required
                         />
-                        <small>Use an official YouTube/TikTok HTTPS embed URL or a /videos/*.mp4 local path.</small>
+                        <small id="videoEmbedUrl-hint">Use an official YouTube/TikTok HTTPS embed URL or a /videos/*.mp4 local path.</small>
                         <p
+                            id="videoEmbedUrl-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('videoEmbedUrl')}"
                             th:errors="*{videoEmbedUrl}"
@@ -123,9 +133,11 @@
                             type="text"
                             th:field="*{toolsUsed}"
                             maxlength="500"
+                            th:attr="aria-invalid=${#fields.hasErrors('toolsUsed') ? 'true' : null},aria-describedby=${#fields.hasErrors('toolsUsed') ? 'toolsUsed-error' : null}"
                             required
                         />
                         <p
+                            id="toolsUsed-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('toolsUsed')}"
                             th:errors="*{toolsUsed}"
@@ -139,10 +151,12 @@
                             th:field="*{stepsContent}"
                             rows="6"
                             maxlength="16000"
+                            th:attr="aria-invalid=${#fields.hasErrors('stepsContent') ? 'true' : null},aria-describedby=${#fields.hasErrors('stepsContent') ? 'stepsContent-hint stepsContent-error' : 'stepsContent-hint'}"
                             required
                         ></textarea>
-                        <small>Write one step per line.</small>
+                        <small id="stepsContent-hint">Write one step per line.</small>
                         <p
+                            id="stepsContent-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('stepsContent')}"
                             th:errors="*{stepsContent}"
@@ -156,9 +170,11 @@
                             th:field="*{promptText}"
                             rows="4"
                             maxlength="16000"
+                            th:attr="aria-invalid=${#fields.hasErrors('promptText') ? 'true' : null},aria-describedby=${#fields.hasErrors('promptText') ? 'promptText-error' : null}"
                             required
                         ></textarea>
                         <p
+                            id="promptText-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('promptText')}"
                             th:errors="*{promptText}"

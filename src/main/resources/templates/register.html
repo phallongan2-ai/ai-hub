@@ -24,10 +24,12 @@
                                 th:field="*{fullName}"
                                 autocomplete="name"
                                 maxlength="120"
+                                th:attr="aria-invalid=${#fields.hasErrors('fullName') ? 'true' : null},aria-describedby=${#fields.hasErrors('fullName') ? 'fullName-error' : null}"
                                 required
                                 autofocus
                             />
                             <p
+                                id="fullName-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('fullName')}"
                                 th:errors="*{fullName}"
@@ -43,10 +45,12 @@
                                 autocomplete="username"
                                 minlength="3"
                                 maxlength="50"
+                                th:attr="aria-invalid=${#fields.hasErrors('username') ? 'true' : null},aria-describedby=${#fields.hasErrors('username') ? 'username-hint username-error' : 'username-hint'}"
                                 required
                             />
-                            <small>Use 3–50 characters: A–Z, a–z, 0–9, periods, underscores, or hyphens.</small>
+                            <small id="username-hint">Use 3–50 characters: A–Z, a–z, 0–9, periods, underscores, or hyphens.</small>
                             <p
+                                id="username-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('username')}"
                                 th:errors="*{username}"
@@ -61,9 +65,10 @@
                                 th:field="*{email}"
                                 autocomplete="email"
                                 maxlength="160"
+                                th:attr="aria-invalid=${#fields.hasErrors('email') ? 'true' : null},aria-describedby=${#fields.hasErrors('email') ? 'email-error' : null}"
                                 required
                             />
-                            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                            <p id="email-error" class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
                         </div>
                         <div class="field">
                             <label for="password">Password</label>
@@ -77,6 +82,7 @@
                                     minlength="8"
                                     maxlength="72"
                                     data-password-strength
+                                    th:attr="aria-invalid=${#fields.hasErrors('password') ? 'true' : null},aria-describedby=${#fields.hasErrors('password') ? 'password-error' : null}"
                                     required
                                 />
                                 <button
@@ -96,6 +102,7 @@
                                 </small>
                             </div>
                             <p
+                                id="password-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('password')}"
                                 th:errors="*{password}"
@@ -112,6 +119,7 @@
                                     autocomplete="new-password"
                                     minlength="8"
                                     maxlength="72"
+                                    th:attr="aria-invalid=${#fields.hasErrors('confirmPassword') ? 'true' : null},aria-describedby=${#fields.hasErrors('confirmPassword') ? 'confirmPassword-error' : null}"
                                     required
                                 />
                                 <button
@@ -125,6 +133,7 @@
                                 </button>
                             </div>
                             <p
+                                id="confirmPassword-error"
                                 class="field-error"
                                 th:if="${#fields.hasErrors('confirmPassword')}"
                                 th:errors="*{confirmPassword}"

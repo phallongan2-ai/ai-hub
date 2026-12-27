@@ -26,9 +26,11 @@
                             type="text"
                             th:field="*{toolName}"
                             maxlength="120"
+                            th:attr="aria-invalid=${#fields.hasErrors('toolName') ? 'true' : null},aria-describedby=${#fields.hasErrors('toolName') ? 'toolName-error' : null}"
                             required
                         />
                         <p
+                            id="toolName-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('toolName')}"
                             th:errors="*{toolName}"
@@ -36,7 +38,13 @@
                     </div>
                     <div class="field">
                         <label for="category">Category</label>
-                        <select id="category" class="form-select" th:field="*{category}" required>
+                        <select
+                            id="category"
+                            class="form-select"
+                            th:field="*{category}"
+                            th:attr="aria-invalid=${#fields.hasErrors('category') ? 'true' : null},aria-describedby=${#fields.hasErrors('category') ? 'deal-category-error' : null}"
+                            required
+                        >
                             <option value="">Select a category</option>
                             <option
                                 th:each="entry : ${categories}"
@@ -45,6 +53,7 @@
                             ></option>
                         </select>
                         <p
+                            id="deal-category-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('category')}"
                             th:errors="*{category}"
@@ -167,9 +176,11 @@
                             min="0"
                             max="9999999999999.99"
                             step="0.01"
+                            th:attr="aria-invalid=${#fields.hasErrors('cheapestPrice') ? 'true' : null},aria-describedby=${#fields.hasErrors('cheapestPrice') ? 'cheapestPrice-hint cheapestPrice-error' : 'cheapestPrice-hint'}"
                         />
-                        <small>Enter a verified USD amount with up to 2 decimals (for example, 9.99) or leave blank if unknown.</small>
+                        <small id="cheapestPrice-hint">Enter a verified USD amount with up to 2 decimals (for example, 9.99) or leave blank if unknown.</small>
                         <p
+                            id="cheapestPrice-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('cheapestPrice')}"
                             th:errors="*{cheapestPrice}"
@@ -183,10 +194,12 @@
                             type="url"
                             th:field="*{dealLink}"
                             maxlength="1024"
+                            th:attr="aria-invalid=${#fields.hasErrors('dealLink') ? 'true' : null},aria-describedby=${#fields.hasErrors('dealLink') ? 'dealLink-hint dealLink-error' : 'dealLink-hint'}"
                             required
                         />
-                        <small>Enter the provider’s official HTTPS link.</small>
+                        <small id="dealLink-hint">Enter the provider’s official HTTPS link.</small>
                         <p
+                            id="dealLink-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('dealLink')}"
                             th:errors="*{dealLink}"
@@ -199,9 +212,11 @@
                             class="form-control"
                             type="date"
                             th:field="*{lastVerifiedDate}"
+                            th:attr="aria-invalid=${#fields.hasErrors('lastVerifiedDate') ? 'true' : null},aria-describedby=${#fields.hasErrors('lastVerifiedDate') ? 'lastVerifiedDate-hint lastVerifiedDate-error' : 'lastVerifiedDate-hint'}"
                         />
-                        <small>Defaults to today if left blank.</small>
+                        <small id="lastVerifiedDate-hint">Defaults to today if left blank.</small>
                         <p
+                            id="lastVerifiedDate-error"
                             class="field-error"
                             th:if="${#fields.hasErrors('lastVerifiedDate')}"
                             th:errors="*{lastVerifiedDate}"
