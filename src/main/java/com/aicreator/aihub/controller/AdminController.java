@@ -25,6 +25,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Spring MVC controller serving the {@code ROLE_ADMIN}-protected {@code /admin/**} portal:
+ * live dashboard statistics, read-only member directory, and validated Tutorial & AI Deal CRUD
+ * with explicit {@link InitBinder} field allowlists.
+ */
 @Controller
 @RequestMapping("/admin")
 public class AdminController {

@@ -8,6 +8,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * Spring MVC controller rendering the public {@code /deals} directory with combined search,
+ * category, pricing tier, USD price/name sorting, and pagination via {@link PageMeta}.
+ */
 @Controller
 public class DealController {
     private final AiDealService deals;

@@ -23,6 +23,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Spring MVC controller for authenticated account views ({@code /profile}), allowing registered
+ * members to update profile details and change passwords while refreshing the active security context.
+ */
 @Controller
 public class ProfileController {
     private final UserService userService;

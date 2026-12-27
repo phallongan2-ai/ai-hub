@@ -12,6 +12,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+/**
+ * Global {@link ControllerAdvice} populating shared navigation attributes (authentication state,
+ * display name, single-query member bookmark state, and Telegram Contact Shop configuration)
+ * across all Thymeleaf views.
+ */
 @ControllerAdvice
 public class NavigationModelAdvice {
 

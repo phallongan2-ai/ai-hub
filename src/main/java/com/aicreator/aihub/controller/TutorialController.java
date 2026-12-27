@@ -17,6 +17,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * Spring MVC controller serving the paginated {@code /tutorials} library and {@code /tutorials/{id}}
+ * detail views, including classpath existence checks for local MP4 assets, prev/next navigation,
+ * and related-tutorial ranking.
+ */
 @Controller
 public class TutorialController {
     private final TutorialService tutorials;

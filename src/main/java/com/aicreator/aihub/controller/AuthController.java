@@ -16,6 +16,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Spring MVC controller handling public member sign-in ({@code /login}) and registration
+ * ({@code /register}) with password-strength validation, duplicate prevention, race-safe
+ * persistence, and sensitive field clearing on validation errors.
+ */
 @Controller
 public class AuthController {
     private final UserService userService;

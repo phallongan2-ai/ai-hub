@@ -10,6 +10,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * Spring MVC controller for the homepage ({@code /}), partitioning pinned featured tutorials
+ * from the standard library grid alongside free-first featured AI deals.
+ */
 @Controller
 public class HomeController {
     private final TutorialService tutorials;

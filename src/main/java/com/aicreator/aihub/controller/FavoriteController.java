@@ -18,6 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Spring MVC controller for {@code ROLE_USER} tutorial bookmarking ({@code /favorites}),
+ * supporting both standard form redirects with open-redirect validation and progressive
+ * JSON responses for AJAX toggle actions.
+ */
 @Controller
 public class FavoriteController {
     private final FavoriteTutorialService favoriteService;
