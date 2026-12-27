@@ -60,7 +60,25 @@
                         Your browser does not support HTML5 video playback.
                     </video>
                 </div>
-                <div th:if="${localVideoUrl == null and embedUrl != null}" class="ratio ratio-16x9 video" data-video-player hidden>
+                <div th:if="${localVideoMissing}" class="local-video-fallback">
+                    <img
+                        th:if="${thumbnailUrl}"
+                        th:src="${thumbnailUrl}"
+                        th:alt="${tutorial.title}"
+                        class="local-video-fallback-poster"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <div class="local-video-fallback-body">
+                        <strong>Local demo video file not bundled in Git</strong>
+                        <p>
+                            Large <code>.mp4</code> files are excluded from the public GitHub repository to respect repository size limits.
+                            Place the video at <code th:text="|src/main/resources/static${missingLocalVideoPath}|">src/main/resources/static/videos/demo.mp4</code>
+                            or switch this tutorial to a YouTube/TikTok embed URL in the Admin Dashboard. All steps, prompts, and guides below remain available.
+                        </p>
+                    </div>
+                </div>
+                <div th:if="${localVideoUrl == null and !localVideoMissing and embedUrl != null}" class="ratio ratio-16x9 video" data-video-player hidden>
                     <button type="button" class="video-cover"
                             th:classappend="${tutorial.category == 'Music AI'} ? 'music-cover'">
                         <span><b aria-hidden="true">▶</b> Watch demo video</span>
@@ -78,7 +96,7 @@
                         >Watch on the original site ↗</a
                     >
                 </p>
-                <p th:if="${localVideoUrl == null and embedUrl == null and videoLink == null}" class="notice">
+                <p th:if="${localVideoUrl == null and !localVideoMissing and embedUrl == null and videoLink == null}" class="notice">
                     This video is unavailable. You can still follow the steps below.
                 </p>
 

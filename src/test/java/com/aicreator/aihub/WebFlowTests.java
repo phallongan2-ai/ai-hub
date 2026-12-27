@@ -262,13 +262,25 @@ class WebFlowTests {
                 .andExpect(view().name("tutorials"))
                 .andExpect(model().attributeExists("tutorials"));
 
-        mvc.perform(get("/tutorials/42"))
+        boolean bundledLocalVideo = new org.springframework.core.io.ClassPathResource(
+                "static/videos/AI_Combo_Music_Video_Beginners_Guide.mp4").exists();
+        var detailResult = mvc.perform(get("/tutorials/42"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("detail"))
-                .andExpect(model().attribute("localVideoUrl", "/videos/AI_Combo_Music_Video_Beginners_Guide.mp4"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("<video")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Featured")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Beginner")));
+        if (bundledLocalVideo) {
+            detailResult
+                    .andExpect(model().attribute("localVideoUrl", "/videos/AI_Combo_Music_Video_Beginners_Guide.mp4"))
+                    .andExpect(model().attribute("localVideoMissing", false))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("<video")));
+        } else {
+            detailResult
+                    .andExpect(model().attribute("localVideoUrl", org.hamcrest.Matchers.nullValue()))
+                    .andExpect(model().attribute("localVideoMissing", true))
+                    .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<video"))))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("Local demo video file not bundled in Git")));
+        }
 
         mvc.perform(post("/admin/tutorials/42/pin").with(csrf()))
                 .andExpect(redirectedUrl("http://localhost/admin/login"));

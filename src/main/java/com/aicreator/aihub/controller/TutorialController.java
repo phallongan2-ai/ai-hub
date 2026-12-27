@@ -9,6 +9,7 @@ import com.aicreator.aihub.config.TutorialGuideCatalog;
 import com.aicreator.aihub.model.Tutorial;
 import com.aicreator.aihub.service.MediaLinks;
 import com.aicreator.aihub.service.TutorialService;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -84,7 +85,12 @@ public class TutorialController {
                 .filter(line -> !line.isEmpty())
                 .map(line -> line.replaceFirst("^\\d+[.)]\\s+", ""))
                 .toList());
-        model.addAttribute("localVideoUrl", tutorial.getSafeLocalVideoUrl());
+        String safeLocalVideoUrl = tutorial.getSafeLocalVideoUrl();
+        boolean localVideoAvailable = safeLocalVideoUrl != null
+                && new ClassPathResource("static" + safeLocalVideoUrl).exists();
+        model.addAttribute("localVideoUrl", localVideoAvailable ? safeLocalVideoUrl : null);
+        model.addAttribute("localVideoMissing", safeLocalVideoUrl != null && !localVideoAvailable);
+        model.addAttribute("missingLocalVideoPath", safeLocalVideoUrl != null && !localVideoAvailable ? safeLocalVideoUrl : null);
         model.addAttribute("embedUrl", MediaLinks.embed(tutorial.getVideoEmbedUrl()));
         model.addAttribute("videoLink", MediaLinks.watch(tutorial.getVideoEmbedUrl()));
         model.addAttribute("thumbnailUrl", tutorial.getSafeThumbnailUrl());
