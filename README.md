@@ -36,8 +36,8 @@
   - Dedicated Spring Security filter chain (`ROLE_ADMIN`) isolated from member accounts.
   - Live database statistics dashboard, searchable/filterable Tutorial & AI Deal CRUD with featured-tutorial pinning, and a read-only **Members** directory.
 - **Security, Performance & UI:**
-  - HTTP security headers (`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`), `HttpOnly` + `SameSite=Lax` session cookies, CSRF protection on all state-changing forms, and URL sanitization (`MediaLinks`).
-  - Gzip compression, 7-day static resource caching, lazy-loaded images, responsive desktop/tablet/mobile layouts, and persistent Light Mode / Dark Mode switching.
+  - HTTP security headers (`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`), `HttpOnly` + `SameSite=Lax` session cookies, CSRF protection on all state-changing forms, strict `ROLE_USER` enforcement on `/favorites/**`, cleared password inputs on validation error, open-redirect blocking, and URL sanitization (`MediaLinks`).
+  - Single-query member bookmark hydration, gzip compression, 7-day static resource caching, explicit image dimensions + `decoding="async"`, responsive desktop/tablet/mobile layouts, WCAG 2.1 AA accessibility (`aria-current`, `aria-invalid`/`aria-describedby`, modal focus trap), and persistent Light Mode / Dark Mode switching.
 
 ---
 
@@ -61,7 +61,7 @@ AI Hub follows a layered **Spring MVC** architecture under `src/main/java/com/ai
 - **Models & Form DTOs (`model/`):** JPA entities `Tutorial`, `AiDeal`, `Admin`, `User`, `FavoriteTutorial`, plus validated DTOs `RegistrationForm`, `ProfileUpdateForm`, and `PasswordChangeForm`.
 - **Repositories (`repository/`):** `TutorialRepository`, `AiDealRepository`, `AdminRepository`, `UserRepository`, and `FavoriteTutorialRepository` extending `JpaRepository` with parameterized JPQL search, filter, sort, and pagination queries.
 - **Services (`service/`):** `TutorialService`, `AiDealService`, `UserService`, `FavoriteTutorialService`, `MediaLinks` (strict URL/embed/media path sanitizer), and `ToolLogoRegistry`.
-- **Controllers (`controller/`):** `HomeController`, `TutorialController`, `DealController`, `FavoriteController`, `AuthController`, `ProfileController`, `AdminController`, and `NavigationModelAdvice`.
+- **Controllers (`controller/`):** `HomeController`, `TutorialController`, `DealController`, `FavoriteController`, `AuthController`, `ProfileController`, `AdminController`, `NavigationModelAdvice`, `GlobalExceptionHandler`, and shared `PageMeta`.
 - **Configuration & Data Bootstrapping (`config/`):** `SecurityConfig` (two ordered `SecurityFilterChain` beans separating `/admin/**` and public/member paths), `AiHubPrincipal`, `AdminInitializer`, `SampleDataInitializer`, `ShopContactConfig`, `TutorialSchemaMigration`, `DealCatalogBackfill`, `FeaturedTutorialBackfill`, `FeaturedTutorialCatalog`, `Tutorial02Backfill`, `Tutorial02Catalog`, `TutorialGuideCatalog`, and `VerifiedDealCatalog`.
 - **Views (`src/main/resources/templates/`):** Server-rendered Thymeleaf templates (`index.html`, `tutorials.html`, `detail.html`, `deals.html`, `favorites.html`, `login.html`, `register.html`, `profile.html`, `fragments.html`, `error.html`, and `admin/*`).
 
@@ -93,7 +93,7 @@ ai-hub/
 │   │       ├── static/              # CSS, JS, Bootstrap 5.3.8, DM Sans font, images, logos, audio
 │   │       └── templates/           # Thymeleaf views (public, member, and admin/)
 │   └── test/
-│       └── java/com/aicreator/aihub/# 10 JUnit 5 / MockMvc / MySQL test suites (58 test cases)
+│       └── java/com/aicreator/aihub/# 15 JUnit 5 / MockMvc / MySQL test suites (72 test cases)
 ├── .gitignore                       # Excludes target/, IDE files, secrets, DB dumps, large .mp4 files
 ├── mvnw / mvnw.cmd                  # Cross-platform Maven Wrapper scripts
 ├── pom.xml                          # Maven dependencies and Spring Boot build configuration
@@ -247,7 +247,7 @@ Once `Started AiHubApplication` appears in the console, open:
 ### Executing Tests
 
 ```powershell
-# Default suite (50 active tests + 8 opt-in MySqlCrudTests skipped unless enabled)
+# Default suite (64 active tests + 8 opt-in MySqlCrudTests skipped unless enabled)
 .\mvnw.cmd test
 
 # Full clean build + test + JAR verification
@@ -256,25 +256,41 @@ Once `Started AiHubApplication` appears in the console, open:
 
 To also run the isolated transactional `MySqlCrudTests` suite against `ai_hub_test`, prepare the test schema with `.\scripts\Setup-LocalMySql.ps1 -TestDatabase` and set `AIHUB_TEST_MYSQL=true` and `AIHUB_TEST_DB_PASSWORD` (see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)).
 
-### Actual Verified Results (December 27, 2026 — Isolated Clean-Clone Build)
+### Actual Verified Results (December 27, 2026 — Isolated Clean Build)
 
-Verified via `.\mvnw.cmd clean verify` on a clean copy containing only the GitHub-tracked source files (JDK `21.0.13.1`, Spring Boot `3.5.16`, Maven `3.9.16`, MySQL `8.0.45`):
+Verified via `.\mvnw.cmd clean verify` in an isolated clean worktree (JDK `21.0.13.1`, Spring Boot `3.5.16`, Maven `3.9.16`, MySQL `8.0.45`):
 
-- **Build Result:** `BUILD SUCCESS` (`34.760 s`, `target/ai-hub-0.0.1-SNAPSHOT.jar` repackaged cleanly)
-- **Test Summary:** **58 tests total — 50 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset)
+- **Build Result:** `BUILD SUCCESS` (`target/ai-hub-0.0.1-SNAPSHOT.jar` repackaged cleanly)
+- **Test Summary:** **72 tests total — 64 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset)
 
 | Test Suite | Tests | Result | Scope Verified |
 | --- | ---: | --- | --- |
-| `AdminDashboardTests` | 5 | Passed | Dashboard live stats, member directory, admin search/filter, role protection |
+| `AdminDashboardTests` | 5 | Passed | Dashboard stats, member directory, admin search/filter, `UserService` member sorting |
+| `AdminInitializerTests` | 3 | Passed | First-admin bootstrap policy (12–72 UTF-8 bytes), skip rules, concurrent insert guard |
 | `AiHubDatabaseTests` | 1 | Passed | Live read-only JDBC connection to MySQL 8 `ai_hub_db` |
-| `FavoriteTutorialTests` | 4 | Passed | Bookmark add/remove, duplicate prevention, `/favorites`, member ownership isolation |
+| `AuthSecurityTests` | 3 | Passed | Password strength edge cases, admin/user username collision, `NavigationModelAdvice` states |
+| `CatalogBackfillTests` | 3 | Passed | Startup backfill idempotency across tutorials and verified deals |
+| `FavoriteTutorialTests` | 4 | Passed | Bookmark CRUD, duplicate prevention, `ROLE_USER` enforcement, single-query lookups, open-redirect blocking |
 | `MediaLinksTests` | 11 | Passed | YouTube/TikTok embed normalization, HTTPS validation, local media/logo sanitization |
-| `ProfileAccountTests` | 5 | Passed | Member profile editing, duplicate checks, secure password change & BCrypt re-login |
-| `SearchFilterPaginationTests` | 4 | Passed | Tutorial & AI Deal search, multi-filters, sorting, pagination metadata |
+| `ModelUnitTests` | 2 | Passed | `AiDeal` USD pricing/badge helpers and `Tutorial.isNewRelease()` / tool list parsing |
+| `ProfileAccountTests` | 6 | Passed | Profile updates, password change validation & field clearing, empty-name avatar guard |
+| `SearchFilterPaginationTests` | 4 | Passed | Tutorial & AI Deal search, filters, sorting, pagination clamping, and `PageMeta` |
 | `ShopContactTests` | 3 | Passed | `AI TOOLIFY` shop config, Telegram link validation, QR asset detection |
 | `ToolLogoRegistryTests` | 4 | Passed | Tool badge & official logo resolution and fallback behavior |
-| `WebFlowTests` | 13 | Passed | Public routes, security headers, missing local video fallback, auth/CSRF/403, Tutorial #02 rich guide |
+| `TutorialGuideCatalogTests` | 2 | Passed | Tutorial #02 rich guide integrity (chapters, 9 steps, HTTPS links, bilingual lyrics, FAQ) |
+| `WebFlowTests` | 13 | Passed | Public routes, security headers, 400 error handling, clean-clone video fallback, auth/CSRF/403 |
 | `MySqlCrudTests` | 8 | Opt-in (`Skipped` by default) | Isolated transactional CRUD on `ai_hub_test` when `AIHUB_TEST_MYSQL=true` |
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Could not resolve placeholder 'DB_PASSWORD'` | `DB_PASSWORD` env var is not set in the current shell. | Set `$env:DB_PASSWORD` (PowerShell) or `export DB_PASSWORD=...` (macOS/Linux) before launching. |
+| `Communications link failure` on port `3306` | MySQL 8 service is stopped. | Start `MySQL80` (`net start MySQL80` on Windows, `brew services start mysql` on macOS, `sudo systemctl start mysql` on Linux). |
+| `Port 8080 was already in use` | Another server or previous AI Hub instance is running. | Run `Stop-AI-Hub.bat` or override the port with `--server.port=8081`. |
+| `invalid target release: 21` | `JAVA_HOME` points to an older JDK. | Install JDK 21 and set `JAVA_HOME` / `PATH` to JDK 21 (`java -version` should report `21.x`). |
 
 ---
 
