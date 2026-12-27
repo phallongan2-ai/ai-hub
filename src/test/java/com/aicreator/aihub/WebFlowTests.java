@@ -91,6 +91,13 @@ class WebFlowTests {
         when(tutorials.get(100)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
         when(deals.get(100)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
         mvc.perform(get("/tutorials/100")).andExpect(status().isNotFound());
+        mvc.perform(get("/tutorials/not-a-number"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("error"))
+                .andExpect(model().attribute("status", 400));
+        mvc.perform(get("/deals").param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("error"));
         mvc.perform(get("/admin/deals/100/edit").with(user("reviewer").roles("ADMIN")))
                 .andExpect(status().isNotFound());
     }
