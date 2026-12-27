@@ -123,13 +123,13 @@ class FavoriteTutorialTests {
         mvc.perform(post("/favorites/10/toggle").with(user("alice").roles("USER")))
                 .andExpect(status().isForbidden());
 
-        // Admin cannot access member-only favorites routes
-        when(favorites.listForUser("admin")).thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN));
-        when(favorites.toggleFavorite("admin", 10L)).thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN));
+        // Admin is blocked by Spring Security ROLE_USER filter before reaching service
         mvc.perform(get("/favorites").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/favorites/10/toggle").with(user("admin").roles("ADMIN")).with(csrf()))
                 .andExpect(status().isForbidden());
+        verify(favorites, never()).listForUser("admin");
+        verify(favorites, never()).toggleFavorite("admin", 10L);
     }
 
     @Test

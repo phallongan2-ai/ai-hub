@@ -88,7 +88,8 @@ public class SecurityConfig {
 
         return http.authenticationProvider(publicAuthProvider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/profile", "/profile/**", "/favorites", "/favorites/**").authenticated()
+                        .requestMatchers("/profile", "/profile/**").authenticated()
+                        .requestMatchers("/favorites", "/favorites/**").hasRole("USER")
                         .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/login")
