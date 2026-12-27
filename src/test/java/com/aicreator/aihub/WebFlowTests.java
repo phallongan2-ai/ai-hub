@@ -282,6 +282,25 @@ class WebFlowTests {
                     .andExpect(content().string(org.hamcrest.Matchers.containsString("Local demo video file not bundled in Git")));
         }
 
+        Tutorial missingVideo = new Tutorial();
+        missingVideo.setTitle("Missing Local Video Guide");
+        missingVideo.setCategory("Video AI");
+        missingVideo.setThumbnailUrl("/images/tutorials/music-video-chorus.webp");
+        missingVideo.setVideoEmbedUrl("/videos/not-present-in-repo.mp4");
+        missingVideo.setToolsUsed("ChatGPT, Google Flow");
+        missingVideo.setPromptText("Prompt");
+        missingVideo.setStepsContent("Step 1");
+        missingVideo.setCreatedAt(LocalDateTime.now());
+        when(tutorials.get(43L)).thenReturn(missingVideo);
+
+        mvc.perform(get("/tutorials/43"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("detail"))
+                .andExpect(model().attribute("localVideoUrl", org.hamcrest.Matchers.nullValue()))
+                .andExpect(model().attribute("localVideoMissing", true))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<video"))))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Local demo video file not bundled in Git")));
+
         mvc.perform(post("/admin/tutorials/42/pin").with(csrf()))
                 .andExpect(redirectedUrl("http://localhost/admin/login"));
         mvc.perform(post("/admin/tutorials/42/pin").with(user("member").roles("USER")).with(csrf()))
