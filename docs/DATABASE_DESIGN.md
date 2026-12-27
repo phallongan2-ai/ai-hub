@@ -92,6 +92,14 @@ Stores registered members' saved/bookmarked tutorials with a composite unique co
 
 Unique constraint `uk_favorite_user_tutorial (user_id, tutorial_id)` prevents duplicate bookmarks at the database level.
 
+## Optional performance indexes
+
+To avoid altering an existing personal database schema automatically, recommended secondary indexes for high-volume datasets are provided as an opt-in script in [scripts/Optional-Performance-Indexes.sql](../scripts/Optional-Performance-Indexes.sql):
+
+- `idx_tutorials_category (category)` and `idx_tutorials_featured_pin_created (featured, pin_order, created_at)` on `tutorials`
+- `idx_ai_deals_category_access (category, free_access_type)` and `idx_ai_deals_cheapest_price (cheapest_price)` on `ai_deals`
+- `idx_favorite_tutorials_tutorial_id (tutorial_id)` on `favorite_tutorials`
+
 ## Inspect the schema and records
 
 Open MySQL Workbench or the CLI with a read-capable account. The following queries read metadata and counts.
