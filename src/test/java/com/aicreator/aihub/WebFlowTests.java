@@ -63,6 +63,11 @@ class WebFlowTests {
                 .andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
                 .andExpect(model().attribute("search", "Suno")).andExpect(model().attributeExists("featuredDeals"));
         verify(tutorials).search("Suno", "Music AI");
+        mvc.perform(get("/").param("search", "  Suno  ").param("category", "InvalidCategory"))
+                .andExpect(status().isOk()).andExpect(view().name("index"))
+                .andExpect(model().attribute("search", "Suno"))
+                .andExpect(model().attribute("category", ""));
+        verify(tutorials).search("Suno", "");
         mvc.perform(get("/tutorials").param("search", "Flow").param("category", "Video AI"))
                 .andExpect(status().isOk()).andExpect(view().name("tutorials"))
                 .andExpect(model().attribute("search", "Flow")).andExpect(model().attribute("category", "Video AI"));

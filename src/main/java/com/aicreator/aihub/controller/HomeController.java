@@ -23,7 +23,12 @@ public class HomeController {
     @GetMapping("/")
     public String home(@RequestParam(defaultValue = "") String search,
                        @RequestParam(defaultValue = "") String category, Model model) {
-        List<Tutorial> matched = tutorials.search(search, category);
+        String normalizedSearch = TutorialService.normalizeQuery(search);
+        String normalizedCategory = TutorialService.normalizeCategory(category);
+        List<Tutorial> matched = tutorials.search(normalizedSearch, normalizedCategory);
+        if (matched == null) {
+            matched = List.of();
+        }
         List<Tutorial> featuredTutorials = matched.stream()
                 .filter(Tutorial::isFeaturedTutorial)
                 .toList();
@@ -39,8 +44,8 @@ public class HomeController {
         model.addAttribute("gridTutorials", gridTutorials);
         model.addAttribute("featuredDeals", deals.featured());
         model.addAttribute("categories", Tutorial.CATEGORIES);
-        model.addAttribute("search", search);
-        model.addAttribute("category", category);
+        model.addAttribute("search", normalizedSearch);
+        model.addAttribute("category", normalizedCategory);
         return "index";
     }
 }
