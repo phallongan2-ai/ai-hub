@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Spring Data JPA repository for {@link AiDeal} persistence, combined category/pricing filtering,
+ * free-first featured prioritization, and USD price/name sorting.
+ */
 public interface AiDealRepository extends JpaRepository<AiDeal, Long> {
     boolean existsByToolName(String toolName);
 

@@ -8,6 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Spring Data JPA repository for member {@link FavoriteTutorial} bookmarks.
+ * Provides join-fetched listing, single-query username lookups, grouped member save counts,
+ * and cascading cleanup when tutorials are deleted.
+ */
 public interface FavoriteTutorialRepository extends JpaRepository<FavoriteTutorial, Long> {
 
     @Query("""

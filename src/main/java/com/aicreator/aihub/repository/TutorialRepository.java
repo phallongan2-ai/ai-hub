@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Spring Data JPA repository for {@link Tutorial} persistence, dual-category filtering
+ * ({@code Music AI / Video AI}), featured/pin-order sorting, and paginated search queries.
+ */
 public interface TutorialRepository extends JpaRepository<Tutorial, Long> {
     boolean existsByTitle(String title);
 
