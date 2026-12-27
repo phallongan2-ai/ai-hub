@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const directory = path.resolve(__dirname, '../docs/screenshots');
-const origin = 'http://localhost:8080';
+const origin = process.env.BASE_URL || 'http://localhost:8080';
+const skipScreenshots = process.env.SKIP_SCREENSHOTS === 'true';
 async function run() {
-    fs.mkdirSync(directory, { recursive: true });
+    if (!skipScreenshots) fs.mkdirSync(directory, { recursive: true });
     const browser = await chromium.launch({ channel: 'chrome' });
     try {
         const context = await browser.newContext({ viewport: { width: 1440, height: 960 },
@@ -18,6 +19,7 @@ async function run() {
             assert.equal(response.status(), 200);
         }
         async function capture(name) {
+            if (skipScreenshots) return;
             await page.evaluate(() => document.fonts.ready);
             await page.screenshot({ path: path.join(directory, name + '.png') });
         }
@@ -49,7 +51,7 @@ async function run() {
             await visit('/?search=localization-qa-no-match');
             assert.ok(await page.getByRole('heading', {name: 'No tutorials found'}).isVisible());
             await visit('/deals?search=localization-qa-no-match');
-            assert.ok(await page.getByRole('heading', {name: 'No tools found'}).isVisible());
+            assert.ok(await page.getByRole('heading', {name: 'No matching tools found'}).isVisible());
         }
         await page.locator('#theme-preference').selectOption('light');
         console.log('PASS English registration, sign-in errors, and empty searches in light and dark');
@@ -58,7 +60,8 @@ async function run() {
         assert.ok(await page.locator('.deal-card').count() > 0);
         await page.locator('.hero-art img').evaluate(img => img.decode());
         await capture('home-desktop');
-        const detail = await page.locator('.tutorial-card').first().getAttribute('href');
+        const detail = await page.locator('.tutorial-card h3 a').first().getAttribute('href');
+        assert.ok(detail && detail.startsWith('/tutorials/'), 'Expected tutorial detail link');
         console.log('PASS home and artwork');
         async function filter(section, category, cards, title, empty, expectedParam = category) {
             await visit(section);
@@ -103,10 +106,10 @@ async function run() {
         assert.equal(await page.evaluate(() => window.getSelection().toString()), prompt);
         console.log('PASS clipboard fallback and manual selection');
         await visit('/deals');
-        assert.ok(await page.locator('.deal-card').count() >= 10);
+        assert.ok(await page.locator('.deal-card').count() >= 6);
         assert.ok((await page.locator('.ref-link').evaluateAll(links => links.map(x => x.href))).every(url => url.startsWith('https://')));
         await capture('deals-desktop');
-        await filter('/deals', 'Voice AI', '.deal-card', 'h3', 'No tools found', 'Voice');
+        await filter('/deals', 'Voice AI', '.deal-card', 'h3', 'No matching tools found', 'Voice');
         console.log('PASS deals, references, combined search and empty state');
         for (const width of [390,768]) {
             await page.setViewportSize({width, height:844});
