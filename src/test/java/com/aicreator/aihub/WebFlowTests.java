@@ -147,10 +147,13 @@ class WebFlowTests {
     @Test
     void invalidTutorialDisplaysFieldErrors() throws Exception {
         mvc.perform(post("/admin/tutorials/new").with(user("reviewer").roles("ADMIN")).with(csrf())
-                        .param("category", "Voice").param("videoEmbedUrl", "https://example.com/"))
+                        .param("category", "Voice")
+                        .param("videoEmbedUrl", "https://example.com/")
+                        .param("audioPreviewUrl", "/audio/../secret.mp3")
+                        .param("pinOrder", "0"))
                 .andExpect(status().isOk()).andExpect(view().name("admin/tutorial-form"))
                 .andExpect(model().attributeHasFieldErrors("tutorial", "title", "category", "videoEmbedUrl",
-                        "toolsUsed", "stepsContent", "promptText"));
+                        "audioPreviewUrl", "pinOrder", "toolsUsed", "stepsContent", "promptText"));
         verifyNoInteractions(tutorials);
     }
 

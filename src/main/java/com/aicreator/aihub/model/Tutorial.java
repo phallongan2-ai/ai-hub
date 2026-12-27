@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -77,6 +78,7 @@ public class Tutorial {
     @Column(name = "featured")
     private Boolean featured = Boolean.FALSE;
 
+    @Min(value = 1, message = "Pin order must be 1 or greater.")
     @Column(name = "pin_order")
     private Integer pinOrder;
 

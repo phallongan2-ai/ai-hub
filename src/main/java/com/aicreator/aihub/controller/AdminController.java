@@ -130,6 +130,7 @@ public class AdminController {
                                  Model model, RedirectAttributes flash) {
         validateTutorialLink(form, errors);
         validateTutorialThumbnail(form, errors);
+        validateTutorialAudio(form, errors);
         if (errors.hasErrors()) {
             return tutorialForm(model, null);
         }
@@ -149,6 +150,7 @@ public class AdminController {
                                  BindingResult errors, Model model, RedirectAttributes flash) {
         validateTutorialLink(form, errors);
         validateTutorialThumbnail(form, errors);
+        validateTutorialAudio(form, errors);
         if (errors.hasErrors()) {
             tutorials.get(id);
             return tutorialForm(model, id);
@@ -332,6 +334,15 @@ public class AdminController {
                 && MediaLinks.thumbnail(form.getThumbnailUrl()) == null) {
             errors.rejectValue("thumbnailUrl", "thumbnail",
                     "Enter an HTTPS image URL or a /images/... asset path.");
+        }
+    }
+
+    private void validateTutorialAudio(Tutorial form, BindingResult errors) {
+        if (!errors.hasFieldErrors("audioPreviewUrl") && form.getAudioPreviewUrl() != null
+                && !form.getAudioPreviewUrl().isBlank()
+                && MediaLinks.localAudio(form.getAudioPreviewUrl()) == null) {
+            errors.rejectValue("audioPreviewUrl", "audio",
+                    "Enter a valid /audio/*.mp3, .wav, or .ogg asset path.");
         }
     }
 
