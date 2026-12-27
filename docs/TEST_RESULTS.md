@@ -1,5 +1,25 @@
 # AI Hub test results
 
+## Final clean-clone & submission readiness verification, December 27, 2026
+
+Verified in an isolated temporary directory containing only the `145` GitHub-tracked files (`0` files from `target/`, `0` `.vscode/` files, `0` `.mp4` videos) on Windows 11, OpenJDK `21.0.13.1`, Spring Boot `3.5.16`, Maven Wrapper `3.9.16`, and permanent `MySQL80` (`8.0.45`, port `3306`, `ai_hub_db`).
+
+- **Maven (`.\mvnw.cmd clean verify` in isolated clean copy):** `BUILD SUCCESS` (`34.760 s`, `41` main Java files + `10` test files compiled, clean `ai-hub-0.0.1-SNAPSHOT.jar` repackaged).
+- **Automated Test Summary:** **58 tests total — 50 executed & passed, 0 failures, 0 errors, 8 skipped** (`MySqlCrudTests` opt-in skipped when `AIHUB_TEST_MYSQL` is unset):
+  - `AdminDashboardTests`: 5/5 passed
+  - `AiHubDatabaseTests`: 1/1 passed (live read-only JDBC connection to MySQL `8.0.45` `ai_hub_db`)
+  - `FavoriteTutorialTests`: 4/4 passed
+  - `MediaLinksTests`: 11/11 passed
+  - `ProfileAccountTests`: 5/5 passed
+  - `SearchFilterPaginationTests`: 4/4 passed
+  - `ShopContactTests`: 3/3 passed
+  - `ToolLogoRegistryTests`: 4/4 passed
+  - `WebFlowTests`: 13/13 passed (including clean-clone missing-`.mp4` graceful fallback test)
+  - `MySqlCrudTests`: 8 skipped (opt-in transactional CRUD suite on isolated `ai_hub_test`)
+- **Clean-Clone Chrome Playwright Verification (`25/25` passed, `0` failed):**
+  - Started the clean-clone JAR read-only (`--spring.jpa.hibernate.ddl-auto=none`, initializers/backfills disabled) against `ai_hub_db` without altering existing data (`1` admin, `7` tutorials, `12` deals).
+  - Verified homepage (`34` decoded images, `Pinned #01` & `Pinned #02`, USD pricing, zero VND, zero console/HTTP errors), Light/Dark theme switch (`#theme-preference`), `/tutorials` search/case-insensitive filter/sort/pagination/empty state, clean-clone poster fallback on `/tutorials/8` and `/tutorials/9` with zero 404 requests, Tutorial #02 rich guide + `yue_xia_xiang_si.mp3` audio (`HTTP 200`), YouTube embed + Copy Prompt on `/tutorials/5`, `/deals` USD filters/sorting/pagination + `AI TOOLIFY` Contact Shop Telegram link and QR modal, `/login`, `/register`, `/admin/login`, guest redirects (`302`) on `/profile`, `/favorites`, `/admin`, `/admin/users`, and zero horizontal overflow at `1440px`, `768px`, and `390px`.
+
 ## USD Pricing Standardization verification, December 8, 2026
 
 - **Maven (`.\mvnw.cmd clean verify`):** **30/30 passed, 0 failures, 0 errors, 0 skipped** (`AiHubDatabaseTests`: 1/1 on permanent `MySQL80` port `3306/ai_hub_db`, `MediaLinksTests`: 11/11, `MySqlCrudTests`: 7/7 on isolated `ai_hub_test` testing `DECIMAL(15,2)` USD CRUD, `Free · $0.00`, and ascending USD Cheapest Plans sort, `WebFlowTests`: 11/11).
