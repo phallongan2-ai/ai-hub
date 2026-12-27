@@ -237,7 +237,7 @@ public class Tutorial {
     }
 
     public void setEstimatedTime(String estimatedTime) {
-        this.estimatedTime = estimatedTime;
+        this.estimatedTime = estimatedTime == null || estimatedTime.isBlank() ? null : estimatedTime.strip();
     }
 
     public String getAudioPreviewUrl() {
@@ -245,7 +245,7 @@ public class Tutorial {
     }
 
     public void setAudioPreviewUrl(String audioPreviewUrl) {
-        this.audioPreviewUrl = audioPreviewUrl;
+        this.audioPreviewUrl = audioPreviewUrl == null || audioPreviewUrl.isBlank() ? null : audioPreviewUrl.strip();
     }
 
     public LocalDateTime getCreatedAt() {

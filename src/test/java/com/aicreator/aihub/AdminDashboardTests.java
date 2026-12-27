@@ -180,6 +180,12 @@ class AdminDashboardTests {
         assertThat(summary.fullName()).isEqualTo("Alice Nguyen");
         assertThat(summary.savedCount()).isEqualTo(2L);
         assertThat(summary.toString()).doesNotContain("SECRET_BCRYPT_HASH");
+
+        Tutorial normalized = new Tutorial();
+        normalized.setEstimatedTime("   ");
+        normalized.setAudioPreviewUrl("  /audio/yue_xia_xiang_si.mp3  ");
+        assertThat(normalized.getEstimatedTime()).isNull();
+        assertThat(normalized.getAudioPreviewUrl()).isEqualTo("/audio/yue_xia_xiang_si.mp3");
     }
 
     private User sampleMember(Long id, String fullName, String username, String email, LocalDateTime createdAt) {
