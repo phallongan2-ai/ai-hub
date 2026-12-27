@@ -24,7 +24,9 @@
             const mode = effective === "dark" ? "dark" : "light";
             const source = preference === "system" ? " using system settings" : "";
             control.title = "Choose theme (currently " + mode + source + ")";
-            control.labels[0].title = control.title;
+            if (control.labels && control.labels[0]) {
+                control.labels[0].title = control.title;
+            }
         }
     }
 
