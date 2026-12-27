@@ -59,6 +59,8 @@ class WebFlowTests {
                 .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"))
                 .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+                .andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
                 .andExpect(model().attribute("search", "Suno")).andExpect(model().attributeExists("featuredDeals"));
         verify(tutorials).search("Suno", "Music AI");
         mvc.perform(get("/tutorials").param("search", "Flow").param("category", "Video AI"))
