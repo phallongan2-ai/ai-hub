@@ -10,11 +10,21 @@ Hibernate creates or updates the schema when `spring.jpa.hibernate.ddl-auto=upda
 | --- | --- | --- |
 | `id` | BIGINT PRIMARY KEY AUTO_INCREMENT | ID in `/tutorials/{id}`. |
 | `title` | VARCHAR(200) NOT NULL | Display and search title. |
-| `category` | VARCHAR(12) NOT NULL | `Video AI` or `Music AI`. |
-| `video_embed_url` | VARCHAR(512) NOT NULL | YouTube or TikTok embed URL. The app checks the host and path on entry and before rendering an iframe. |
-| `tools_used` | VARCHAR(500) NOT NULL | Searchable list of tools. |
+| `category` | VARCHAR(32) NOT NULL | `Video AI`, `Music AI`, or `Music AI / Video AI`. |
+| `description` | VARCHAR(600) NULL | Short tutorial summary shown on cards and detail pages. |
+| `difficulty` | VARCHAR(24) NULL | `Beginner`, `Intermediate`, or `Advanced`. |
+| `duration` | VARCHAR(24) NULL | Video duration label (e.g., `3:32`). |
+| `estimated_time` | VARCHAR(64) NULL | Estimated workflow completion time (e.g., `25–35 minutes`). |
+| `thumbnail_url` | VARCHAR(512) NULL | Curated local `/images/tutorials/*` path or validated HTTPS thumbnail URL. |
+| `video_embed_url` | VARCHAR(512) NOT NULL | YouTube/TikTok embed URL or local `/videos/*.mp4` path validated by `MediaLinks`. |
+| `audio_preview_url` | VARCHAR(512) NULL | Optional local `/audio/*.mp3` preview path (used by Tutorial #02). |
+| `tools_used` | VARCHAR(500) NOT NULL | Searchable comma-separated list of tools. |
 | `prompt_text` | TEXT NOT NULL | Prompt to read or copy. |
 | `steps_content` | TEXT NOT NULL | Each nonblank line is one step. |
+| `featured` | BIT(1) NULL | Marks pinned/featured tutorials displayed first. |
+| `pin_order` | INT NULL | Explicit display order for pinned featured tutorials (`1`, `2`, ...). |
+| `pinned_at` | DATETIME(6) NULL | Timestamp when pinned as featured. |
+| `published_at` | DATETIME(6) NULL | Publication timestamp used for the `NEW` badge (14-day window). |
 | `created_at` | DATETIME(6) NOT NULL | Maps to `LocalDateTime`. `@PrePersist` supplies a missing creation time. Editing preserves it. |
 
 `TutorialRepository.search` combines a case-insensitive substring search with the category filter and sorts by `created_at DESC, id DESC`.
