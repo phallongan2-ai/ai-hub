@@ -18,6 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Transactional service for tutorial search, AI tool facet extraction, paginated sorting with
+ * out-of-range page clamping, featured pinning, and administrator CRUD with bookmark cleanup.
+ */
 @Service
 @Transactional(readOnly = true)
 public class TutorialService {

@@ -19,6 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Transactional service for AI Deals browsing, input normalization, free-first featured selection,
+ * paginated filtering/sorting, and administrator CRUD operations.
+ */
 @Service
 @Transactional(readOnly = true)
 public class AiDealService {

@@ -6,6 +6,11 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Strict URL and static asset path sanitizer for external provider links, official YouTube/TikTok
+ * video embeds, and curated local media assets ({@code /videos/}, {@code /audio/}, {@code /images/}).
+ * Prevents unsafe schemes (e.g., {@code javascript:}, {@code file:}) and directory traversal ({@code ..}).
+ */
 public final class MediaLinks {
     private static final Set<String> YOUTUBE_EMBED_HOSTS = Set.of(
             "www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "youtube-nocookie.com");
