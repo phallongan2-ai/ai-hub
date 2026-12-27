@@ -21,9 +21,18 @@ public interface FavoriteTutorialRepository extends JpaRepository<FavoriteTutori
     @Query("SELECT f.tutorial.id FROM FavoriteTutorial f WHERE f.user.id = :userId")
     Set<Long> findTutorialIdsByUserId(@Param("userId") Long userId);
 
+    @Query("SELECT f.tutorial.id FROM FavoriteTutorial f WHERE LOWER(f.user.username) = LOWER(:username)")
+    Set<Long> findTutorialIdsByUsernameIgnoreCase(@Param("username") String username);
+
     boolean existsByUserIdAndTutorialId(Long userId, Long tutorialId);
 
+    @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END FROM FavoriteTutorial f WHERE LOWER(f.user.username) = LOWER(:username) AND f.tutorial.id = :tutorialId")
+    boolean existsByUsernameIgnoreCaseAndTutorialId(@Param("username") String username, @Param("tutorialId") Long tutorialId);
+
     long countByUserId(Long userId);
+
+    @Query("SELECT COUNT(f) FROM FavoriteTutorial f WHERE LOWER(f.user.username) = LOWER(:username)")
+    long countByUsernameIgnoreCase(@Param("username") String username);
 
     @Query("SELECT f.user.id, COUNT(f) FROM FavoriteTutorial f GROUP BY f.user.id")
     List<Object[]> countGroupedByUserId();

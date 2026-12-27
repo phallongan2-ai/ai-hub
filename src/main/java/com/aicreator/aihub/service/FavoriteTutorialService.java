@@ -39,18 +39,15 @@ public class FavoriteTutorialService {
         if (username == null || username.isBlank()) {
             return Set.of();
         }
-        return users.findByUsernameIgnoreCase(username.strip())
-                .map(user -> favorites.findTutorialIdsByUserId(user.getId()))
-                .orElse(Set.of());
+        Set<Long> ids = favorites.findTutorialIdsByUsernameIgnoreCase(username.strip());
+        return ids == null ? Set.of() : ids;
     }
 
     public long countForUser(String username) {
         if (username == null || username.isBlank()) {
             return 0L;
         }
-        return users.findByUsernameIgnoreCase(username.strip())
-                .map(user -> favorites.countByUserId(user.getId()))
-                .orElse(0L);
+        return favorites.countByUsernameIgnoreCase(username.strip());
     }
 
     public long countAll() {
@@ -75,9 +72,7 @@ public class FavoriteTutorialService {
         if (username == null || username.isBlank()) {
             return false;
         }
-        return users.findByUsernameIgnoreCase(username.strip())
-                .map(user -> favorites.existsByUserIdAndTutorialId(user.getId(), tutorialId))
-                .orElse(false);
+        return favorites.existsByUsernameIgnoreCaseAndTutorialId(username.strip(), tutorialId);
     }
 
     public List<FavoriteTutorial> listForUser(String username) {

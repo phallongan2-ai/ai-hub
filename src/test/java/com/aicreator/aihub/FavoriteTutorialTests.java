@@ -106,6 +106,17 @@ class FavoriteTutorialTests {
                 .isInstanceOf(ResponseStatusException.class)
                 .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
+
+        // Single-query read helpers query by username directly
+        when(favRepo.findTutorialIdsByUsernameIgnoreCase("alice")).thenReturn(Set.of(10L));
+        when(favRepo.countByUsernameIgnoreCase("alice")).thenReturn(1L);
+        when(favRepo.existsByUsernameIgnoreCaseAndTutorialId("alice", 10L)).thenReturn(true);
+        assertThat(service.getSavedTutorialIds(" alice ")).containsExactly(10L);
+        assertThat(service.countForUser(" alice ")).isEqualTo(1L);
+        assertThat(service.isSaved(" alice ", 10L)).isTrue();
+        assertThat(service.getSavedTutorialIds("  ")).isEmpty();
+        assertThat(service.countForUser(null)).isZero();
+        assertThat(service.isSaved("", 10L)).isFalse();
     }
 
     @Test
