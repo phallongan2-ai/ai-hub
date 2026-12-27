@@ -94,7 +94,9 @@ class WebFlowTests {
         mvc.perform(get("/tutorials/not-a-number"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("error"))
-                .andExpect(model().attribute("status", 400));
+                .andExpect(model().attribute("status", 400))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Invalid request")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Browse tutorials")));
         mvc.perform(get("/deals").param("page", "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("error"));

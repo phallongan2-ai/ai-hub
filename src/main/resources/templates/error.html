@@ -5,12 +5,22 @@
         <header th:replace="~{fragments :: header('')}"></header>
         <main id="main" class="shell page-space">
             <div class="empty">
-                <p class="overline" th:text="|HTTP ${status}|"></p>
+                <p class="overline" th:text="${status != null ? 'HTTP ' + status : 'Notice'}">Notice</p>
                 <h1
-                    th:text="${status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : 'We couldn’t process your request')}"
-                ></h1>
-                <p>Return to the library to continue.</p>
-                <a class="action" th:href="@{/}">Back to home</a>
+                    th:text="${status == 400 ? 'Invalid request' : (status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : (status == 405 ? 'Method not allowed' : 'We couldn’t process your request')))}"
+                >
+                    We couldn’t process your request
+                </h1>
+                <p
+                    th:text="${errorDetail != null ? errorDetail : 'Return to the library or browse tutorials and AI deals below.'}"
+                >
+                    Return to the library or browse tutorials and AI deals below.
+                </p>
+                <div class="featured-actions" style="justify-content: center; margin-top: 16px;">
+                    <a class="action" th:href="@{/}">Back to home</a>
+                    <a class="admin-link" th:href="@{/tutorials}">Browse tutorials</a>
+                    <a class="admin-link" th:href="@{/deals}">Browse AI Deals</a>
+                </div>
             </div>
         </main>
         <footer th:replace="~{fragments :: footer}"></footer>
