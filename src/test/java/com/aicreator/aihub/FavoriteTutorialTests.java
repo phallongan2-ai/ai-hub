@@ -196,11 +196,12 @@ class FavoriteTutorialTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Save to Favorites")));
 
-        // Member with saved tutorial sees Saved state and My Favorites nav count
+        // Member with saved tutorial sees Saved state and My Favorites nav count using single lookup
         mvc.perform(get("/tutorials").with(user("alice").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Remove Suno AI Duet from favorites")))
                 .andExpect(content().string(containsString("is-saved")));
+        verify(favorites, never()).countForUser("alice");
         mvc.perform(get("/tutorials/10").with(user("alice").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Saved")))

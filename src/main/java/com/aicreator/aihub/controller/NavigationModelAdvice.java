@@ -8,6 +8,7 @@ import com.aicreator.aihub.service.FavoriteTutorialService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -59,21 +60,17 @@ public class NavigationModelAdvice {
         return authentication.getName();
     }
 
-    @ModelAttribute("savedTutorialIds")
-    public Set<Long> savedTutorialIds(Authentication authentication) {
+    @ModelAttribute
+    public void populateMemberFavorites(Authentication authentication, Model model) {
         if (!isAuthenticated(authentication) || navIsAdmin(authentication)) {
-            return Set.of();
+            model.addAttribute("savedTutorialIds", Set.of());
+            model.addAttribute("navFavoriteCount", 0L);
+            return;
         }
         Set<Long> ids = favorites.getSavedTutorialIds(authentication.getName());
-        return ids == null ? Set.of() : ids;
-    }
-
-    @ModelAttribute("navFavoriteCount")
-    public long navFavoriteCount(Authentication authentication) {
-        if (!isAuthenticated(authentication) || navIsAdmin(authentication)) {
-            return 0L;
-        }
-        return favorites.countForUser(authentication.getName());
+        Set<Long> safeIds = ids == null ? Set.of() : ids;
+        model.addAttribute("savedTutorialIds", safeIds);
+        model.addAttribute("navFavoriteCount", (long) safeIds.size());
     }
 
     private boolean isAuthenticated(Authentication authentication) {
