@@ -48,11 +48,7 @@ public class TutorialController {
             availableTools = List.of();
         }
 
-        int totalPages = result.getTotalPages();
-        int currentPage = totalPages == 0 ? 1 : result.getNumber() + 1;
-        long totalTutorials = result.getTotalElements();
-        long startItem = totalTutorials == 0 ? 0 : (long) result.getNumber() * result.getSize() + 1;
-        long endItem = totalTutorials == 0 ? 0 : startItem + result.getNumberOfElements() - 1;
+        PageMeta meta = PageMeta.from(result);
         boolean hasActiveFilters = !normalizedSearch.isEmpty()
                 || !normalizedCategory.isEmpty()
                 || !normalizedTool.isEmpty()
@@ -60,11 +56,11 @@ public class TutorialController {
 
         model.addAttribute("tutorials", result.getContent());
         model.addAttribute("tutorialPage", result);
-        model.addAttribute("totalTutorials", totalTutorials);
-        model.addAttribute("currentPage", currentPage);
-        model.addAttribute("totalPages", totalPages);
-        model.addAttribute("startItem", startItem);
-        model.addAttribute("endItem", endItem);
+        model.addAttribute("totalTutorials", meta.totalItems());
+        model.addAttribute("currentPage", meta.currentPage());
+        model.addAttribute("totalPages", meta.totalPages());
+        model.addAttribute("startItem", meta.startItem());
+        model.addAttribute("endItem", meta.endItem());
         model.addAttribute("categories", Tutorial.CATEGORIES);
         model.addAttribute("availableTools", availableTools);
         model.addAttribute("sortOptions", TutorialService.ORDERED_SORT_OPTIONS);

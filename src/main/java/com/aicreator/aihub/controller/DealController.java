@@ -35,11 +35,7 @@ public class DealController {
             result = Page.empty();
         }
 
-        int totalPages = result.getTotalPages();
-        int currentPage = totalPages == 0 ? 1 : result.getNumber() + 1;
-        long totalDeals = result.getTotalElements();
-        long startItem = totalDeals == 0 ? 0 : (long) result.getNumber() * result.getSize() + 1;
-        long endItem = totalDeals == 0 ? 0 : startItem + result.getNumberOfElements() - 1;
+        PageMeta meta = PageMeta.from(result);
         boolean hasActiveFilters = !normalizedSearch.isEmpty()
                 || !normalizedCategory.isEmpty()
                 || !normalizedPricing.isEmpty()
@@ -47,11 +43,11 @@ public class DealController {
 
         model.addAttribute("deals", result.getContent());
         model.addAttribute("dealPage", result);
-        model.addAttribute("totalDeals", totalDeals);
-        model.addAttribute("currentPage", currentPage);
-        model.addAttribute("totalPages", totalPages);
-        model.addAttribute("startItem", startItem);
-        model.addAttribute("endItem", endItem);
+        model.addAttribute("totalDeals", meta.totalItems());
+        model.addAttribute("currentPage", meta.currentPage());
+        model.addAttribute("totalPages", meta.totalPages());
+        model.addAttribute("startItem", meta.startItem());
+        model.addAttribute("endItem", meta.endItem());
         model.addAttribute("categories", AiDeal.CATEGORY_LABELS);
         model.addAttribute("pricingFilters", AiDeal.PRICING_FILTERS);
         model.addAttribute("sortOptions", AiDealService.SORT_OPTIONS);

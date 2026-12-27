@@ -105,6 +105,19 @@ class SearchFilterPaginationTests {
         Page<AiDeal> result = service.findPage(" suno ", "Music AI", "cheapest-plans", "price-asc", 1, 6);
         assertThat(result.getContent()).hasSize(1);
         verify(dealRepo).findFilteredCheapest("suno", "Music", PageRequest.of(0, 6));
+
+        var emptyMeta = com.aicreator.aihub.controller.PageMeta.from(Page.empty());
+        assertThat(emptyMeta.currentPage()).isEqualTo(1);
+        assertThat(emptyMeta.totalPages()).isZero();
+        assertThat(emptyMeta.startItem()).isZero();
+        assertThat(emptyMeta.endItem()).isZero();
+
+        var pageTwoMeta = com.aicreator.aihub.controller.PageMeta.from(
+                new PageImpl<>(List.of(suno, suno), PageRequest.of(1, 6), 8));
+        assertThat(pageTwoMeta.currentPage()).isEqualTo(2);
+        assertThat(pageTwoMeta.totalPages()).isEqualTo(2);
+        assertThat(pageTwoMeta.startItem()).isEqualTo(7L);
+        assertThat(pageTwoMeta.endItem()).isEqualTo(8L);
     }
 
     @Test
