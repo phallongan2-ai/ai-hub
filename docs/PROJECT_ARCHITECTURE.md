@@ -21,31 +21,34 @@ Packages are under `src/main/java/com/aicreator/aihub`.
 | Component | Responsibility |
 | --- | --- |
 | `AiHubApplication` | `@SpringBootApplication` enables auto-configuration and scans the root package and its children. The main method starts Tomcat. |
-| HomeController, DealController, TutorialController, AuthController, ProfileController, NavigationModelAdvice | Handle public routes, member registration and sign-in, profiles, and role-aware navigation. GET displays pages. The registration POST uses `@Valid` and `BindingResult`. |
-| `controller/AdminController` | Renders the dashboard and both sets of forms. POST handles writes. `@InitBinder` limits bound fields, `@Valid` runs Jakarta Validation, and `BindingResult` holds field errors. |
-| TutorialService, AiDealService, UserService | Implement search, CRUD, and member registration, including password checks, duplicate detection, BCrypt hashing, and saving users. `@Transactional` groups writes. |
-| Repositories | TutorialRepository, AiDealRepository, AdminRepository, and UserRepository extend `JpaRepository` for queries, duplicate checks, and persistence. |
-| Tutorial, AiDeal, Admin, User, RegistrationForm | Entities map Java to SQL with `@Entity`, `@Table`, and `@Column`. The registration DTO validates form input. |
-| `service/MediaLinks` | Validates URIs, builds iframe URLs from valid YouTube or TikTok IDs, and supplies external viewing links, including for legacy watch URLs. |
-| SecurityConfig, AiHubPrincipal, AdminInitializer | Separate security chains protect admin and member routes, verify BCrypt credentials, enforce roles, and initialize the first administrator. |
-| `config/SampleDataInitializer` | Seeds empty content tables when enabled. A transaction and database-specific named lock coordinate concurrent starts. |
+| HomeController, DealController, TutorialController, FavoriteController, AuthController, ProfileController, NavigationModelAdvice | Handle public routes, tutorial search/pagination, member registration, sign-in, profile editing, password change, tutorial bookmarking, and role-aware navigation. |
+| `controller/AdminController` | Renders the dashboard with live database stats, read-only member directory (`/admin/users`), searchable tutorial/deal tables, pinning, and CRUD forms with `@InitBinder`, `@Valid`, and `BindingResult`. |
+| TutorialService, AiDealService, UserService, FavoriteTutorialService | Implement search/filter/sort/pagination, CRUD, member profile & password management, and duplicate-safe tutorial bookmarking with `@Transactional`. |
+| Repositories | TutorialRepository, AiDealRepository, AdminRepository, UserRepository, and FavoriteTutorialRepository extend `JpaRepository` for queries, duplicate checks, and persistence. |
+| Tutorial, AiDeal, Admin, User, FavoriteTutorial, RegistrationForm, ProfileUpdateForm, PasswordChangeForm | Entities map Java to SQL with `@Entity`, `@Table`, and `@Column`. Form DTOs validate user input. |
+| `service/MediaLinks`, `service/ToolLogoRegistry` | Validate URIs, build YouTube/TikTok iframe URLs, sanitize local audio/video/thumbnail/logo paths, and resolve official AI tool logo badges. |
+| SecurityConfig, AiHubPrincipal, AdminInitializer, ShopContactConfig | Separate security chains protect admin and member routes with HTTP security headers, verify BCrypt credentials, initialize the first admin, and expose Telegram shop settings. |
+| `config/SampleDataInitializer`, Backfills & Catalogs | Seed empty content tables when enabled (`AIHUB_SEED_SAMPLES=true`), run safe schema widening (`TutorialSchemaMigration`), and supply curated tutorial/deal catalogs. |
 
 ## Route map
 
 | HTTP | Route | Purpose |
 | --- | --- | --- |
-| GET | `/` | Search by tutorial title or tool, filter by Video AI or Music AI, and browse featured deals. |
-| GET | `/tutorials/{id}` | View video, tools, steps, and prompt. Unknown IDs return HTTP 404. |
-| GET | `/deals` | Search by tool name and filter by Video, Music, or Voice. |
+| GET | `/` | Search by tutorial title or tool, filter by Video AI or Music AI, and browse pinned tutorials and featured deals. |
+| GET | `/tutorials` | Paginated tutorial library (`3`/page) with keyword search, category, AI tool filter, and sorting. |
+| GET | `/tutorials/{id}` | View video (or clean fallback notice when local `.mp4` is absent), tools, workflow, steps, prompt, and rich guide. Unknown IDs return HTTP 404. |
+| GET | `/deals` | Paginated AI Deals directory (`6`/page) with tool search, category/pricing filters, sorting, USD pricing, and Contact Shop. |
 | GET, POST | `/register` | Display the form and create a member account with `ROLE_USER`. |
 | GET, POST | `/login` | Member sign-in with username or email. |
 | POST | `/logout` | Sign out through the navigation or profile. |
-| GET | `/profile` | View the signed-in account. |
+| GET, POST | `/profile`, `/profile/update`, `/profile/password` | View profile, edit member profile details, and change password. |
+| GET, POST | `/favorites`, `/favorites/{tutorialId}/toggle` | View saved tutorials and toggle bookmarks (`ROLE_USER`). |
 | GET, POST | `/admin/login` | Display the administrator form and submit credentials. |
-| GET | `/admin` | View tutorial and deal counts. |
-| GET | `/admin/tutorials`, `/admin/deals` | View admin lists. |
+| GET | `/admin` | View live database statistics and quick actions. |
+| GET | `/admin/tutorials`, `/admin/deals`, `/admin/users` | View searchable/filterable admin lists and read-only member directory. |
 | GET, POST | `/admin/tutorials/new`, `/admin/deals/new` | Display a blank form and create a record. |
 | GET, POST | Either admin list path plus `/{id}/edit` | Load the record and save edits. |
+| POST | `/admin/tutorials/{id}/pin` | Toggle featured/pinned tutorial status. |
 | POST | Either admin list path plus `/{id}/delete` | Delete after UI confirmation. |
 | POST | `/admin/logout` | End the administrator session. |
 
